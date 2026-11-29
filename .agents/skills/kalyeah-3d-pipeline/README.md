@@ -184,3 +184,13 @@ $E = ".agents\skills\kalyeah-3d-pipeline\examples"
 - **Textures & Memory:** OpenGL `+Y` normal, linear `_MAESMap` (`R=AO, G=Smoothness, B=Metallic, A=Emissive`), Flagship `ASTC 4×4/5×5` (`1,650 MiB` 6v6), SD `ASTC 6×6` (`950 MiB` 6v6), Lobby `2K ASTC 4×4` released on match load.
 - **Arenas & Vistas:** `>= 4.5 m` min ceiling (`4.5–6.0 m` interiors), `<= 16` Ring 2+3 vista draw calls (`6–12` R2 + `2–4` R3), exact `128 px` Trim-Sheet V-bands (`0.0000–0.5000–0.6875–0.8750–1.0000`), calm `[45, 165]` sRGB albedo.
 - **Zero-Regression QA Thresholds:** Silhouette IoU `>= 0.88`, Contour Chamfer `<= 2.5% H`, Hausdorff `<= 6.5% H`, Aim-Lane Reticle Intrusion `<= 5.0%`, Pairwise Zone Grayscale Delta `>= 15%`, CVD Ally-vs-Enemy DeltaE `>= 25.0`.
+
+---
+
+## Maintaining the Skill
+
+- `SKILL.md` loads on every use, so it holds only the order of work, the routing table and the hard rules. Its byte budget is enforced.
+- Every number lives in `resources/kalyeah_spec.json`. Prose points at the spec key instead of copying the value.
+- Full invariant text: [`references/engineering_invariants.md`](./references/engineering_invariants.md). Full script descriptions: [`references/script_catalog.md`](./references/script_catalog.md).
+- Run `python3 tools/lint_skill.py` from the repo root before committing. CI runs it plus the orchestrator dry run on every push.
+- Behavior tasks for before/after comparisons: [`evals/kalyeah-3d-pipeline/tasks.json`](../../../evals/kalyeah-3d-pipeline/tasks.json).

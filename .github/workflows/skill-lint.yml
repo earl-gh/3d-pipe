@@ -1,0 +1,24 @@
+name: skill-lint
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install jsonschema
+      - name: Skill structure, links, schemas and spec drift
+        run: python3 tools/lint_skill.py
+      - name: Hero orchestrator dry run (no Blender needed)
+        working-directory: .agents/skills/kalyeah-3d-pipeline
+        run: >
+          python3 scripts/kalyeah_hero_pipeline.py
+          --contract examples/hero_contract_example.json
+          --recipe examples/hero_recipe_example.json
+          --work-dir "$RUNNER_TEMP/dry" --dry-run --plan-out "$RUNNER_TEMP/dry/plan.json"

@@ -1,0 +1,19 @@
+# Engineering Invariants (full text)
+
+Load when a task touches budgets, skeleton, textures, arena metrics or Blender API rules and SKILL.md's one-line summary is not enough. Numbers here mirror `resources/kalyeah_spec.json`; when they disagree, the spec wins and `tools/lint_skill.py` flags the drift.
+
+1. **Canonical Archetypes & Strategy A+ Budgets (`v4.0.0`):**
+   - **3 Canonical Templates:** `assets/templates/kalyeah_base_kid.blend` (`1.50 m`, `14k–18k` LOD0), `kalyeah_base_agile.blend` (`1.75 m`, `18k–24k` LOD0), `kalyeah_base_heavy.blend` (`2.02 m`, `18k–24k` LOD0).
+   - **2-SMR Pre-Export Merge:** Author 6–8 clean modular parts in Blender, then auto-merge into **MAX 2 `SkinnedMeshRenderer`s (`SK_Hero_Body` + `SK_Hero_GearHair`)** (`<= 2` opaque gameplay materials) so 6v6 costs only `24` hero draw calls. Facial BlendShapes stay exclusively on `SK_Hero_Body` (`Blend Shape Normals = Import`).
+   - **Deform Bones & Dynamic Springs:** LOD0 **`55–75`** deform bones (canonical **`62`**: 32 core + 30 fingers; +4 optional eyelids = `66`) and **`<= 12`** dynamic spring bones (`<= 4` weights); LOD1 **`<= 55`** deform bones and **`<= 6`** springs (`0` morphs); LOD2 **`<= 32`** deform bones, **`0`** springs, **`0`** morphs, strict **`<= 2`** weights.
+   - **Unity Generic Runtime Rig + Child Twist Bones:** Bind in **`35°` relaxed A-pose** with **child twist bones** (`upper_arm_twist_L/R` `-0.50`, `lower_arm_twist_L/R` `+0.50`, `upper_leg_twist_L/R` `-0.50`). Run **Generic Rig** in Unity (Humanoid ONLY offline for retargeting). Move `socket_weapon_muzzle` onto Weapons (`weapon_skeleton_contract`: `socket_muzzle`), keeping 6 universal hero body sockets (`socket_hand_R/L`, `socket_chest`, `socket_head`, `socket_back`, `socket_feet`).
+2. **ASTC, Memory Tiers & Rendering Discipline:**
+   - **Gameplay ASTC:** Flagship (`6–8 GB`, URP Forward+): `2K` Body / `1K–2K` GearHair (`ASTC 4×4` Normal, `ASTC 5×5` Base/`_MAESMap`, `HD_Gameplay`); Low/Mid (`4 GB`, URP Forward): `1K ASTC 6×6` via Addressables `SD_Gameplay` (`streamingMipmapsMemoryBudget` `256 MB` / `512 MB`).
+   - **Lobby ASTC:** Dedicated **`2K ASTC 4×4`** Lobby Showcase texture set (`Lobby_Showcase`) **explicitly released on match load**!
+   - **SRP Batcher & TBDR Hygiene:** OpenGL **`+Y`** normals; `_MAESMap` (`sRGB = OFF`, `R = AO`, `G = Smoothness = 1 - Roughness`, `B = Metallic`, `A = Emissive/UltGlow`); ZERO `MaterialPropertyBlock`; use Unity 6.3+ 32-bit RSUV or pre-allocated 24-material pool; `isReadable = false`; `RequireDepthTexture = OFF`; `clip()` banned on living hero shader (dedicated `Kalyeah_Hero_Dissolve_URP` swap); URP DBuffer Decals banned (use `Kalyeah_Decal_Mesh_URP`).
+3. **Arena Metrics, Vistas & 128 px Trim Bands:**
+   - **Calm Playable Arena (Ring 1):** Albedo `[45, 165]` sRGB, HSV saturation `<= 0.45`, `4.0 m` grid, `>= 4.0 m` corridors, **`>= 4.5 m` min ceiling height (`4.5–6.0 m` interiors)**, `12–20 m` aerial airspace.
+   - **Vista Ring 2+3 Cap:** **`<= 16` combined draw calls** (`6–12` Ring 2 + `2–4` Ring 3), `0` colliders, `0` shadow casters, unified global fog.
+   - **Trim-Sheet 2048 px V-Bands (Exact `128 px` Multiples):** `0.0000–0.5000` (Walls/Floors, `1024 px`), `0.5000–0.6875` (Cornices/Bevels, `384 px`), `0.6875–0.8750` (Metal/Rails/Pipes, `384 px`), `0.8750–1.0000` (Stripes/Signage, `256 px`).
+4. **Blender 5.2.2 LTS Guards:**
+   - Action **Channelbags** ONLY (never `action.fcurves`); smooth welded cage baking with `bk.margin = pad_px` + NumPy Voronoi dilation + temporary Emission bypass so `Metallic = 1.0` bakes non-black albedo; custom normals preserved across LODs/triangulation via `TRIANGULATE` + `DATA_TRANSFER(CUSTOM_NORMAL)`; Blender FBX `bake_space_transform = False` on Armatures (`True` on Static Env/Props), Unity `ModelImporter.bakeAxisConversion = true`.
