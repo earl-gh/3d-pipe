@@ -46,7 +46,16 @@ python3 .agents/skills/kalyeah-3d-pipeline/scripts/kalyeah_hero_pipeline.py \
   --contract <c>.json --recipe <r>.json --work-dir build/x --dry-run --plan-out build/x/plan.json
 ```
 
-Every other script needs Blender 5.2.2 LTS: `blender -b <file>.blend --factory-startup --python-exit-code 1 -P <script>.py -- <args>`.
+Every other script runs in Blender 5.2.2 LTS: `blender -b <file>.blend --factory-startup --python-exit-code 1 -P <script>.py -- <args>`. No Blender app? `pip install bpy==5.2.2` (and `apt-get install libegl1` for render steps), then:
+
+```sh
+python3 tools/run_in_bpy.py <file.blend> .agents/skills/kalyeah-3d-pipeline/scripts/<script>.py -- <args>
+python3 tools/blender_smoke.py      # runs the scripts on the three templates and checks their reports
+```
+
+## Agent and person
+
+You can do alone: contracts, every script, QA and export, code lint, reviews, spec answers. A person must provide: concept art and approved orthos, the hand-made sculpt, gear and hair, source clips, and a Unity project. When one is missing, name it and stop that step. Never invent it.
 
 ## Editing the skills
 

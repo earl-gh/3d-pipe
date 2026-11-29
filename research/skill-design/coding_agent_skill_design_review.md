@@ -196,3 +196,18 @@ A Tessl registry review scored one copy 52% and a later one 83%, calling it "ext
 | No unfinished research; calibrated severity | Skill rules, plus an eval task for each |
 
 Following poteto's ordering, `kalyeah-review` runs every deterministic check first and treats their failures as findings. The judgment passes come second. Evals: 30 tasks.
+
+## v4.7: first real runs
+
+Earlier versions were reviewed and linted but never executed. `bpy 5.2.2` installs from PyPI, so the Blender scripts now run here and in CI (`tools/run_in_bpy.py`, `tools/blender_smoke.py`). The first run found two real bugs:
+
+- **Facial blink check.** `kalyeah_facial_blendshapes.py --check-blink` required an unsided `Blink_Full` key. The spec and the templates use `Blink_Full_L/R`, so the check failed on every spec-compliant hero. Fixed: it now checks each side. Both eyes pass, at 1.51 mm progressive clearance with 0 penetrating vertices.
+- **Trim-sheet bands.** `kalyeah_uv_td_pack.py --mode trim` had the right V ranges but the wrong meanings: cornices went to the metal-rails band, bevels to the signage band, and callouts to the cornice band. Fixed: bands load from `trim_sheet_v_bands_2048`, and each face kind maps to the band with the same meaning. Verified on a test kit.
+
+Also:
+- Five script constants that copied spec values now read the spec, and a lint rule blocks literals for them.
+- The orchestrator dry run reports `missing_inputs` and `ready_to_run`, and a real run refuses when inputs are missing.
+- The example contract no longer claims an interview and ortho approval that never happened.
+- The README's "100%-accuracy" and "all 21 scripts verified" claims were replaced by a "What Is Verified" section.
+
+Open question: `kalyeah_visual_diff_qa.py`'s 2D aim-lane check judges the bind A-pose. On every template the raised right arm crosses the reticle (12.9% occlusion), while the QA gate's 3D check passes at 1.8%. Which pose it should judge is a design decision, so the threshold was left unchanged.

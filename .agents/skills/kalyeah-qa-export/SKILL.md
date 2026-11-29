@@ -65,4 +65,4 @@ Revision, at most 3 rounds, or fewer if a round does not reduce the failures. Th
 
 ## Hand off
 
-`kalyeah-unity`. Report every gate as `pass`, `fail` or `not run`. Without Blender, all of them are `not run`.
+`kalyeah-unity`. Report every gate as `pass`, `fail` or `not run`. Without the Blender app, run the scripts through `bpy` (see the router); only a missing input makes a gate `not run`.

@@ -69,7 +69,7 @@ Paths are in the hub folder `../kalyeah-3d-pipeline/`. This skill needs a valida
 
 ## Gate
 
-- Pre-flight: the dry run prints `"ok": true`.
+- Pre-flight: the dry run prints `"ready_to_run": true`. If it is false, `missing_inputs` names what a person must provide.
 - Revision, at most 3 rounds: each checkpoint report has no errors. Bone, spring and morph counts per LOD stay inside `hero_budgets`.
 
 ## Hand off

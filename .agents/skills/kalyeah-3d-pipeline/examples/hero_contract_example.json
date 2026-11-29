@@ -9,7 +9,7 @@
   "grill_signoff": {
     "grill_bank": "Bank_A_Hero",
     "questions_answered": 18,
-    "gate_1_5_ortho_approved": true,
+    "gate_1_5_ortho_approved": false,
     "reference_concept_path": "karding_v4/refs/karding_concept_splash.png",
     "ortho_turnaround_paths": {
       "front": "karding_v4/refs/karding_ortho_front.png",
@@ -19,7 +19,7 @@
       "bare_body_front": "karding_v4/refs/karding_ortho_bare_front.png"
     },
     "frozen_at_iso": "2026-11-29T08:00:00Z",
-    "notes": "Compact acrobatic duelist (base_kid 1.50m). Cardboard mask + short red cape + tsinelas + slingshot gadget; clear right-shoulder TPS aim lane."
+    "notes": "EXAMPLE ONLY: illustrative values. The karding_v4/ files it names are not in this repo, and no interview or ortho sign-off took place. Compact acrobatic duelist (base_kid 1.50m). Cardboard mask + short red cape + tsinelas + slingshot gadget; clear right-shoulder TPS aim lane."
   },
   "art_direction": {
     "style_pillar": "VALORANT Asaro planes + matte-satin PBR + Marvel Rivals 3P readability",

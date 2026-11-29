@@ -18,6 +18,16 @@ Pick the area skill, call it, follow it. Every number lives in `resources/kalyea
 
 Area skills are sibling folders, `../kalyeah-<area>/SKILL.md`. Invoke them by name if your agent can; otherwise read the file and follow it.
 
+## What you do, and what a person provides
+
+| You can do alone | A person must provide |
+| :--- | :--- |
+| Write and validate contracts, run every script, QA gate and export, lint code, review changes, answer spec questions | Concept art and approved 4-view orthos, the hand-made sculpt, gear and hair, source animation clips, a Unity project |
+
+When a right-column input is missing, name it and stop that step. The orchestrator dry run lists these inputs under `missing_inputs` and reports `ready_to_run: false`. Never invent a missing input or mark it approved.
+
+No Blender app? Run `pip install bpy==5.2.2`, then use `python3 tools/run_in_bpy.py <file.blend> <hub>/scripts/<script>.py -- <args>` from the repo root.
+
 ## Pick the path
 
 | The user wants | Call |
@@ -134,7 +144,7 @@ Every area skill has a gate of one of four types:
 - **Pre-flight:** blocks entry until its input exists.
 - **Revision:** fix and recheck, at most 3 rounds, or fewer if a round does not reduce the failures.
 - **Escalation:** show the failing metric and its JSON or PNG, then wait.
-- **Abort:** Blender, Unity or an input is missing. Say so, and mark the gates that need it `not run`.
+- **Abort:** Unity or a person's input is missing (Blender is always available through `bpy`). Say so, and mark the gates that need it `not run`.
 
 End every task by listing each gate as `pass`, `fail` or `not run`, with its command and key output. Give the path of each artifact the user should look at: truth sheets, diff PNGs, report JSON. Artifacts, not descriptions, are what gets reviewed. Then add one or two lines: what you did not check, and any risk the user must know.
 
