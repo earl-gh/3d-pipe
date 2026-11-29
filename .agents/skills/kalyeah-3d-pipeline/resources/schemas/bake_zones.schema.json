@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kalyeah.studio/schemas/v4.0.0/bake_zones.schema.json",
+  "title": "Kalyeah Smooth-Cage Bake & VALORANT Texture Synthesis Zones Schema",
+  "description": "Formal JSON Schema (Draft 2020-12) governing smooth-cage Cycles baking pairs, per-object/per-slot VALORANT material presets, metallic-safe albedo emission bakes, _MAESMap channel packing, UV texel density zones, and 60-30-10 luminance verification.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "bake_set_name",
+    "resolution",
+    "normal_polarity",
+    "cage_settings",
+    "bake_pairs",
+    "maes_pack",
+    "output_maps"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "type": "string", "const": "4.0.0" },
+    "bake_set_name": { "type": "string", "minLength": 2 },
+    "asset_category": {
+      "type": "string",
+      "enum": ["hero_body", "hero_gear_hair", "weapon", "arena_trim", "prop", "construct"]
+    },
+    "resolution": {
+      "type": "integer",
+      "enum": [512, 1024, 2048, 4096]
+    },
+    "normal_polarity": {
+      "type": "string",
+      "const": "OpenGL_Y_Plus"
+    },
+    "calm_env_mode": {
+      "type": "boolean",
+      "default": false,
+      "description": "When true, enforces calm environment albedo [45,165] sRGB and max HSV saturation <= 0.45."
+    },
+    "cage_settings": {
+      "type": "object",
+      "required": ["extrusion_m", "max_ray_dist_m", "weld_highpoly_dist_m", "self_intersection_clamp", "margin_px"],
+      "additionalProperties": false,
+      "properties": {
+        "extrusion_m": { "type": "number", "minimum": 0.001, "maximum": 0.05 },
+        "max_ray_dist_m": { "type": "number", "minimum": 0.002, "maximum": 0.15 },
+        "weld_highpoly_dist_m": { "type": "number", "minimum": 0.00001, "maximum": 0.001, "default": 0.0001 },
+        "self_intersection_clamp": { "type": "boolean", "const": true },
+        "margin_px": { "type": "integer", "enum": [4, 8, 16, 32] },
+        "exploded_bake": { "type": "boolean", "default": false }
+      }
+    },
+    "bake_pairs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["low_object", "high_object", "preset_overrides"],
+        "additionalProperties": false,
+        "properties": {
+          "low_object": { "type": "string" },
+          "high_object": { "type": "string" },
+          "zone_role": {
+            "type": "string",
+            "enum": ["face_head", "back_hair_shoulder", "upper_torso", "mid_body", "hands_weapon", "feet_soles", "trim_slab", "debris"]
+          },
+          "target_td_multiplier": { "type": "number", "minimum": 0.5, "maximum": 2.0 },
+          "extrusion_override_m": { "type": "number", "minimum": 0.001, "maximum": 0.05 },
+          "preset_overrides": {
+            "type": "object",
+            "description": "Map of material slot name (or '*' default) to one of the 20 calibrated valorant_material_presets.",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "skin", "hair", "eye_cornea", "cloth_white", "cloth_dark", "cloth_red",
+                "leather", "cardboard", "rubber", "eva_sole", "plastic",
+                "metal_bare", "metal_gold", "metal_painted", "wood",
+                "concrete", "stone", "grass_foliage", "water", "glass_visor"
+              ]
+            }
+          },
+          "metallic_albedo_emission_bypass": {
+            "type": "boolean",
+            "const": true,
+            "description": "Mandatory Blender 5.2 fix: bakes BaseColor via temporary Emission node so Metallic=1.0 surfaces never bake [0,0,0] black."
+          },
+          "emissive_mask_slots": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "valorant_synthesis": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "painterly_bilateral_enabled": { "type": "boolean", "default": true },
+        "cavity_ao_strength": { "type": "number", "minimum": 0.0, "maximum": 0.50, "default": 0.25 },
+        "top_down_hemisphere_up_mult": { "type": "number", "minimum": 1.0, "maximum": 1.15, "default": 1.06 },
+        "top_down_hemisphere_down_mult": { "type": "number", "minimum": 0.80, "maximum": 1.0, "default": 0.92 },
+        "riot_vertical_gradient_enabled": { "type": "boolean", "default": true },
+        "albedo_srgb_clamp": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 20, "maximum": 245 },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    "maes_pack": {
+      "type": "object",
+      "required": ["R", "G", "B", "A"],
+      "additionalProperties": false,
+      "properties": {
+        "R": { "type": "string", "const": "AmbientOcclusion" },
+        "G": { "type": "string", "const": "Smoothness" },
+        "B": { "type": "string", "const": "Metallic" },
+        "A": { "type": "string", "const": "EmissiveGlowMask" }
+      }
+    },
+    "output_maps": {
+      "type": "object",
+      "required": ["base_map", "bump_map", "maes_map"],
+      "additionalProperties": false,
+      "properties": {
+        "base_map": { "type": "string", "pattern": "_BaseMap\\.png$" },
+        "bump_map": { "type": "string", "pattern": "_BumpMap\\.png$" },
+        "maes_map": { "type": "string", "pattern": "_MAESMap\\.png$" },
+        "qa_telemetry_json": { "type": "string" }
+      }
+    }
+  }
+}

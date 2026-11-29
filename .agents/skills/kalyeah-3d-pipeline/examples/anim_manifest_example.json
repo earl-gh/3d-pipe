@@ -1,0 +1,290 @@
+{
+  "schema_version": "4.0.0",
+  "manifest_type": "kalyeah_anim_batch_manifest",
+  "hero_name": "Karding",
+  "archetype": "base_kid",
+  "target_rig_blend": "karding_v4/karding_master_rig.blend",
+  "target_armature": "Armature",
+  "fps": 60,
+  "out_dir": "karding_v4/export/anims",
+  "events_out_dir": "karding_v4/export/anim_events",
+  "compression_policy": {
+    "default_unity_tier": "Optimal",
+    "roster_acl_trigger_hero_count": 10,
+    "acl_fallback_if_roster_gt_10": "acl-unity",
+    "bake_anim_simplify_factor": 0.0
+  },
+  "swing_twist_config": {
+    "upper_arm_twist_ratio": -0.50,
+    "lower_arm_twist_ratio": 0.50,
+    "upper_leg_twist_ratio": -0.50,
+    "enforce_quaternion_hemisphere_continuity": true
+  },
+  "clips": [
+    {
+      "clip_name": "Idle_Combat",
+      "src_fbx": "mocap/src/idle_combat.fbx",
+      "out_fbx": "SK_Karding@Idle_Combat.fbx",
+      "loop": true,
+      "in_place": true,
+      "root_motion": false,
+      "trim_start": 0,
+      "trim_end": 0,
+      "compression_tier": "Optimal",
+      "events": []
+    },
+    {
+      "clip_name": "Run_F",
+      "src_fbx": "mocap/src/run_f.fbx",
+      "out_fbx": "SK_Karding@Run_F.fbx",
+      "loop": true,
+      "in_place": true,
+      "root_motion": false,
+      "trim_start": 0,
+      "trim_end": 0,
+      "compression_tier": "Optimal",
+      "events": [
+        { "event": "AE_Footstep_L", "frame": 6, "surface_query": "VC_Ground", "interrupt_safe_teardown": false },
+        { "event": "AE_Footstep_R", "frame": 21, "surface_query": "VC_Ground", "interrupt_safe_teardown": false }
+      ]
+    },
+    {
+      "clip_name": "Sprint_F",
+      "src_fbx": "mocap/src/sprint_f.fbx",
+      "out_fbx": "SK_Karding@Sprint_F.fbx",
+      "loop": true,
+      "in_place": true,
+      "root_motion": false,
+      "trim_start": 0,
+      "trim_end": 0,
+      "compression_tier": "Optimal",
+      "events": [
+        { "event": "AE_Footstep_L", "frame": 4, "surface_query": "VC_Ground", "interrupt_safe_teardown": false },
+        { "event": "AE_Footstep_R", "frame": 16, "surface_query": "VC_Ground", "interrupt_safe_teardown": false }
+      ]
+    },
+    {
+      "clip_name": "Start_F",
+      "src_fbx": "mocap/src/start_f.fbx",
+      "out_fbx": "SK_Karding@Start_F.fbx",
+      "loop": false,
+      "in_place": false,
+      "root_motion": true,
+      "trim_start": 2,
+      "trim_end": 0,
+      "compression_tier": "Optimal",
+      "events": [
+        { "event": "AE_Footstep_R", "frame": 5, "surface_query": "VC_Ground", "interrupt_safe_teardown": false }
+      ]
+    },
+    {
+      "clip_name": "Stop_F",
+      "src_fbx": "mocap/src/stop_f.fbx",
+      "out_fbx": "SK_Karding@Stop_F.fbx",
+      "loop": false,
+      "in_place": false,
+      "root_motion": true,
+      "trim_start": 0,
+      "trim_end": 0,
+      "compression_tier": "Optimal",
+      "events": [
+        { "event": "AE_Footstep_L", "frame": 4, "surface_query": "VC_Ground", "interrupt_safe_teardown": false },
+        { "event": "AE_Footstep_R", "frame": 11, "surface_query": "VC_Ground", "interrupt_safe_teardown": false }
+      ]
+    },
+    {
+      "clip_name": "Pivot_180",
+      "src_fbx": "mocap/src/pivot_180.fbx",
+      "out_fbx": "SK_Karding@Pivot_180.fbx",
+      "loop": false,
+      "in_place": false,
+      "root_motion": true,
+      "trim_start": 0,
+      "trim_end": 0,
+      "compression_tier": "Optimal",
+      "events": [
+        { "event": "AE_Footstep_L", "frame": 7, "surface_query": "VC_Ground", "interrupt_safe_teardown": false },
+        { "event": "AE_CancelWindow", "frame": 16, "interrupt_safe_teardown": true }
+      ]
+    },
+    {
+      "clip_name": "Turn_L_90",
+      "src_fbx": "mocap/src/turn_l_90.fbx",
+      "out_fbx": "SK_Karding@Turn_L_90.fbx",
+      "loop": false,
+      "in_place": true,
+      "root_motion": false,
+      "trim_start": 0,
+      "trim_end": 0,
+      "compression_tier": "Optimal",
+      "events": [
+        { "event": "AE_Footstep_L", "frame": 10, "surface_query": "VC_Ground", "interrupt_safe_teardown": false }
+      ]
+    },
+    {
+      "clip_name": "Turn_R_90",
+      "src_fbx": "mocap/src/turn_r_90.fbx",
+      "out_fbx": "SK_Karding@Turn_R_90.fbx",
+      "loop": false,
+      "in_place": true,
+      "root_motion": false,
+      "trim_start": 0,
+      "trim_end": 0,
+      "compression_tier": "Optimal",
+      "events": [
+        { "event": "AE_Footstep_R", "frame": 10, "surface_query": "VC_Ground", "interrupt_safe_teardown": false }
+      ]
+    },
+    {
+      "clip_name": "Jump_Start",
+      "src_fbx": "mocap/src/jump_start.fbx",
+      "out_fbx": "SK_Karding@Jump_Start.fbx",
+      "loop": false,
+      "in_place": true,
+      "root_motion": false,
+      "trim_start": 2,
+      "trim_end": 0,
+      "compression_tier": "Optimal",
+      "events": [
+        { "event": "AE_VFX_Trigger", "frame": 1, "vfx_id": "VFX_Jump_Dust", "socket": "socket_feet", "interrupt_safe_teardown": false }
+      ]
+    },
+    {
+      "clip_name": "Air_Loop",
+      "src_fbx": "mocap/src/air_loop.fbx",
+      "out_fbx": "SK_Karding@Air_Loop.fbx",
+      "loop": true,
+      "in_place": true,
+      "root_motion": false,
+      "trim_start": 0,
+      "trim_end": 0,
+      "compression_tier": "Optimal",
+      "events": []
+    },
+    {
+      "clip_name": "Land_Heavy",
+      "src_fbx": "mocap/src/land_heavy.fbx",
+      "out_fbx": "SK_Karding@Land_Heavy.fbx",
+      "loop": false,
+      "in_place": true,
+      "root_motion": false,
+      "trim_start": 0,
+      "trim_end": 0,
+      "compression_tier": "Optimal",
+      "events": [
+        { "event": "AE_Footstep_L", "frame": 1, "surface_query": "VC_Ground", "interrupt_safe_teardown": false },
+        { "event": "AE_Footstep_R", "frame": 2, "surface_query": "VC_Ground", "interrupt_safe_teardown": false },
+        { "event": "AE_CancelWindow", "frame": 14, "interrupt_safe_teardown": true }
+      ]
+    },
+    {
+      "clip_name": "Dash_F",
+      "src_fbx": "mocap/src/dash_f.fbx",
+      "out_fbx": "SK_Karding@Dash_F.fbx",
+      "loop": false,
+      "in_place": false,
+      "root_motion": true,
+      "motion_warping_target": true,
+      "trim_start": 1,
+      "trim_end": 0,
+      "compression_tier": "HighPrecision",
+      "events": [
+        { "event": "AE_VFX_Trigger", "frame": 1, "vfx_id": "VFX_Dash_Burst", "socket": "socket_back", "interrupt_safe_teardown": true },
+        { "event": "AE_CancelWindow", "frame": 12, "interrupt_safe_teardown": true }
+      ]
+    },
+    {
+      "clip_name": "Wall_Climb",
+      "src_fbx": "mocap/src/wall_climb.fbx",
+      "out_fbx": "SK_Karding@Wall_Climb.fbx",
+      "loop": true,
+      "in_place": true,
+      "root_motion": false,
+      "trim_start": 0,
+      "trim_end": 0,
+      "compression_tier": "Optimal",
+      "events": [
+        { "event": "AE_Footstep_L", "frame": 8, "surface_query": "Wall", "interrupt_safe_teardown": false },
+        { "event": "AE_Footstep_R", "frame": 20, "surface_query": "Wall", "interrupt_safe_teardown": false }
+      ]
+    },
+    {
+      "clip_name": "Mantle_High",
+      "src_fbx": "mocap/src/mantle_high.fbx",
+      "out_fbx": "SK_Karding@Mantle_High.fbx",
+      "loop": false,
+      "in_place": false,
+      "root_motion": true,
+      "motion_warping_target": true,
+      "trim_start": 0,
+      "trim_end": 0,
+      "compression_tier": "HighPrecision",
+      "events": [
+        { "event": "AE_CancelWindow", "frame": 22, "interrupt_safe_teardown": true }
+      ]
+    },
+    {
+      "clip_name": "Slide",
+      "src_fbx": "mocap/src/slide.fbx",
+      "out_fbx": "SK_Karding@Slide.fbx",
+      "loop": false,
+      "in_place": true,
+      "root_motion": false,
+      "trim_start": 0,
+      "trim_end": 0,
+      "compression_tier": "Optimal",
+      "events": [
+        { "event": "AE_VFX_Trigger", "frame": 2, "vfx_id": "VFX_Slide_Sparks", "socket": "socket_feet", "interrupt_safe_teardown": true },
+        { "event": "AE_CancelWindow", "frame": 18, "interrupt_safe_teardown": true }
+      ]
+    },
+    {
+      "clip_name": "Melee_Combo_01",
+      "src_fbx": "mocap/src/melee_combo_01.fbx",
+      "out_fbx": "SK_Karding@Melee_Combo_01.fbx",
+      "loop": false,
+      "in_place": true,
+      "root_motion": false,
+      "trim_start": 3,
+      "trim_end": 0,
+      "hitstop_frames": 6,
+      "compression_tier": "HighPrecision",
+      "events": [
+        { "event": "AE_Smear_On", "frame": 5, "socket": "socket_hand_R", "interrupt_safe_teardown": true },
+        { "event": "AE_HitWindow_Start", "frame": 6, "hitbox_id": "HB_Melee_Arc_01", "interrupt_safe_teardown": true },
+        { "event": "AE_HitWindow_End", "frame": 12, "hitbox_id": "HB_Melee_Arc_01", "interrupt_safe_teardown": true },
+        { "event": "AE_Smear_Off", "frame": 13, "socket": "socket_hand_R", "interrupt_safe_teardown": true },
+        { "event": "AE_CancelWindow", "frame": 16, "interrupt_safe_teardown": true }
+      ]
+    },
+    {
+      "clip_name": "Ult_Cast",
+      "src_fbx": "mocap/src/ult_cast.fbx",
+      "out_fbx": "SK_Karding@Ult_Cast.fbx",
+      "loop": false,
+      "in_place": true,
+      "root_motion": false,
+      "trim_start": 0,
+      "trim_end": 0,
+      "compression_tier": "HighPrecision",
+      "events": [
+        { "event": "AE_Ult_Glow", "frame": 2, "intensity": 1.0, "interrupt_safe_teardown": true },
+        { "event": "AE_HitWindow_Start", "frame": 18, "hitbox_id": "HB_Ult_Shockwave", "interrupt_safe_teardown": true },
+        { "event": "AE_HitWindow_End", "frame": 28, "hitbox_id": "HB_Ult_Shockwave", "interrupt_safe_teardown": true },
+        { "event": "AE_Ult_Glow", "frame": 42, "intensity": 0.0, "interrupt_safe_teardown": true }
+      ]
+    },
+    {
+      "clip_name": "Stun_CC",
+      "src_fbx": "mocap/src/stun_cc.fbx",
+      "out_fbx": "SK_Karding@Stun_CC.fbx",
+      "loop": true,
+      "in_place": true,
+      "root_motion": false,
+      "trim_start": 0,
+      "trim_end": 0,
+      "compression_tier": "Optimal",
+      "events": []
+    }
+  ]
+}

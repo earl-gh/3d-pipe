@@ -1,0 +1,226 @@
+{
+  "$schema": "../resources/schemas/asset_contract.schema.json",
+  "schema_version": "4.0.0",
+  "contract_type": "kalyeah_asset_contract",
+  "asset_id": "SK_Karding",
+  "asset_name": "Karding",
+  "asset_category": "hero",
+  "unity_repo_path": "Assets/Art/Characters/Karding/",
+  "grill_signoff": {
+    "grill_bank": "Bank_A_Hero",
+    "questions_answered": 18,
+    "gate_1_5_ortho_approved": true,
+    "reference_concept_path": "karding_v4/refs/karding_concept_splash.png",
+    "ortho_turnaround_paths": {
+      "front": "karding_v4/refs/karding_ortho_front.png",
+      "back": "karding_v4/refs/karding_ortho_back.png",
+      "left": "karding_v4/refs/karding_ortho_left.png",
+      "right": "karding_v4/refs/karding_ortho_right.png",
+      "bare_body_front": "karding_v4/refs/karding_ortho_bare_front.png"
+    },
+    "frozen_at_iso": "2026-11-29T08:00:00Z",
+    "notes": "Compact acrobatic duelist (base_kid 1.50m). Cardboard mask + short red cape + tsinelas + slingshot gadget; clear right-shoulder TPS aim lane."
+  },
+  "art_direction": {
+    "style_pillar": "VALORANT Asaro planes + matte-satin PBR + Marvel Rivals 3P readability",
+    "palette_60_30_10": {
+      "primary_60_hex": "#E6E4DF",
+      "secondary_30_hex": "#2B3242",
+      "accent_10_hex": "#D9383A",
+      "riot_value_ramp": {
+        "feet_z0_mult": 0.78,
+        "mid_z50_mult": 1.0,
+        "chest_head_z85_mult": 1.08
+      }
+    },
+    "cvd_team_id": {
+      "ally_outline_hex": "#24D8FF",
+      "enemy_outline_hex": "#FF3B30",
+      "deuteranopia_enemy_hex": "#FFD60A",
+      "protanopia_enemy_hex": "#FFD60A",
+      "tritanopia_enemy_hex": "#FF2E93",
+      "verified_modes": ["normal", "deuteranopia", "protanopia", "tritanopia"],
+      "min_cvd_delta_e": 25.0
+    }
+  },
+  "budgets": {
+    "lod0_tris_min": 14000,
+    "lod0_tris_max": 18000,
+    "lod1_tris_max": 11000,
+    "lod2_tris_max": 5800,
+    "max_materials_gameplay": 2,
+    "max_skinned_mesh_renderers": 2,
+    "deform_bones_lod0": 62,
+    "deform_bones_lod1_max": 55,
+    "deform_bones_lod2_max": 32,
+    "dynamic_spring_bones_lod0_max": 8,
+    "dynamic_spring_bones_lod1_max": 6,
+    "dynamic_spring_bones_lod2_max": 0,
+    "max_skin_influences_lod0_lod1": 4,
+    "max_skin_influences_lod2": 2,
+    "min_uv_coverage_pct": 74.0
+  },
+  "hero_spec": {
+    "archetype": "base_kid",
+    "archetype_template_blend": "assets/templates/kalyeah_base_kid.blend",
+    "anthropometry": {
+      "target_height_m": 1.50,
+      "height_tolerance_m": 0.03,
+      "head_ratio_range": [5.5, 6.0],
+      "shoulder_width_m": 0.38,
+      "shoulder_width_tolerance_m": 0.04,
+      "a_pose_arm_angle_deg": 35.0
+    },
+    "hitbox_capsule": {
+      "radius_m": 0.28,
+      "height_m": 1.50,
+      "crit_head_radius_m": 0.14,
+      "max_silhouette_overhang_m": 0.15
+    },
+    "skeleton": {
+      "runtime_rig_type": "Generic",
+      "deform_bone_count": 62,
+      "dynamic_spring_count": 8,
+      "child_twist_bones": [
+        "upper_arm_twist_L", "lower_arm_twist_L",
+        "upper_arm_twist_R", "lower_arm_twist_R",
+        "upper_leg_twist_L", "upper_leg_twist_R"
+      ],
+      "mandatory_sockets": [
+        "socket_hand_R",
+        "socket_hand_L",
+        "socket_chest",
+        "socket_head",
+        "socket_back",
+        "socket_feet",
+        "socket_pelvis"
+      ],
+      "secondary_dynamics_engine": "MagicaCloth2",
+      "hitstop_cloth_freeze_enabled": true
+    },
+    "facial_rig": {
+      "target_smr": "SK_Karding_Body",
+      "eye_shader_mode": "single_mesh_opaque_stylized",
+      "blink_method": "progressive_half_to_full_morph",
+      "min_cornea_clearance_mm": 0.5,
+      "blendshape_list": [
+        "Blink_Half_L", "Blink_Half_R", "Blink_Full_L", "Blink_Full_R",
+        "Brow_Angry_L", "Brow_Angry_R", "Brow_Up_L", "Brow_Up_R",
+        "Mouth_Smile_L", "Mouth_Smile_R", "Mouth_Smirk_L", "Mouth_Smirk_R",
+        "Mouth_Open", "Mouth_Shout", "Jaw_Drop", "Eye_Squint_L", "Eye_Squint_R"
+      ],
+      "viseme_list": ["Viseme_AA", "Viseme_EE", "Viseme_OO", "Viseme_FV", "Viseme_MBP", "Viseme_TH"]
+    },
+    "modular_gear": [
+      {
+        "name": "SK_Karding_Mask",
+        "material_slot": "M_Karding_GearHair",
+        "skin_mode": "rigid_single_bone",
+        "bone": "head",
+        "strip_underneath": false,
+        "valorant_preset": "cardboard",
+        "skin_swap_cut_seam": "neck_ring"
+      },
+      {
+        "name": "SK_Karding_Hair",
+        "material_slot": "M_Karding_GearHair",
+        "skin_mode": "head_plus_springs",
+        "bone_prefix": "def_hair_",
+        "dome_normal_mix": 0.65,
+        "strip_underneath": true,
+        "valorant_preset": "hair",
+        "skin_swap_cut_seam": "none"
+      },
+      {
+        "name": "SK_Karding_Cape",
+        "material_slot": "M_Karding_GearHair",
+        "skin_mode": "leaf_chain_only",
+        "bone_prefix": "def_cape_",
+        "leg_bleed_max": 0.0,
+        "strip_underneath": false,
+        "valorant_preset": "cloth_red",
+        "skin_swap_cut_seam": "none"
+      },
+      {
+        "name": "SK_Karding_Tsinelas",
+        "material_slot": "M_Karding_GearHair",
+        "skin_mode": "foot_toe_split",
+        "strip_underneath": false,
+        "valorant_preset": "eva_sole",
+        "skin_swap_cut_seam": "ankle_ring"
+      }
+    ],
+    "combat_shader_states": {
+      "per_hero_transport": "Unity6_3_RSUV",
+      "supports_hit_flash": true,
+      "supports_cloak_swap": true,
+      "supports_dissolve_swap": true,
+      "supports_cvd_outline": true,
+      "supports_xray_recon": true,
+      "supports_chroma_tint_rgba": true
+    },
+    "skin_swap_contract": {
+      "base_prefab": "PF_Hero_Karding",
+      "locked_cut_seam_rings": ["neck_ring", "wrist_ring", "waist_ring", "ankle_ring"],
+      "shared_clip_avatar_compatible": true
+    }
+  },
+  "materials_and_textures": {
+    "normal_polarity": "OpenGL_Y_Plus",
+    "maes_packed": true,
+    "gameplay_astc": {
+      "flagship_normal": "ASTC_4x4",
+      "flagship_base_maes": "ASTC_5x5",
+      "body_res": 2048,
+      "gear_res": 2048,
+      "sd_low_mid_res": 1024,
+      "sd_low_mid_format": "ASTC_6x6"
+    },
+    "lobby_astc": {
+      "dedicated_lobby_set": true,
+      "res": 2048,
+      "format": "ASTC_4x4",
+      "release_on_match_load": true
+    },
+    "material_slots": [
+      {
+        "material_name": "M_Karding_Body",
+        "shader": "Kalyeah/Hero/StylizedHero_URP",
+        "valorant_presets": ["skin", "eye_cornea", "cloth_white", "cloth_dark"],
+        "resolution": 2048,
+        "emissive_zones": ["ult_bracer_sigil"]
+      },
+      {
+        "material_name": "M_Karding_GearHair",
+        "shader": "Kalyeah/Hero/StylizedHero_URP",
+        "valorant_presets": ["hair", "cardboard", "cloth_red", "eva_sole", "metal_bare"],
+        "resolution": 2048,
+        "emissive_zones": ["mask_eye_slit_ult"]
+      }
+    ]
+  },
+  "audio_surface_tags": {
+    "primary_surface": "Surf_Flesh_Cloth",
+    "footstep_surface_override": "Surf_Concrete",
+    "impact_surfaces": ["Surf_Flesh_Cloth", "Surf_Cardboard", "Surf_Metal"]
+  },
+  "qa_gates": {
+    "silhouette_iou_min": 0.88,
+    "contour_chamfer_max_pct_h": 2.5,
+    "contour_hausdorff_max_pct_h": 6.5,
+    "aim_lane_intrusion_max_pct": 5.0,
+    "mobile_preview_height_px": 420,
+    "mobile_blur_radius_px": 2,
+    "pairwise_zone_grayscale_delta_min_pct": 15.0,
+    "checkpoints": ["after_wrap", "after_bake_synth", "after_240f_rom"]
+  },
+  "export_contract": {
+    "target_engine": "Unity_URP_Flagship_Mobile",
+    "fbx_path": "karding_v4/export/SK_Karding.fbx",
+    "textures_dir": "karding_v4/textures",
+    "qa_report_dir": "karding_v4/qa",
+    "generate_lods": true,
+    "roundtrip_verify": true,
+    "addressables_group": "Hero_Karding_Gameplay"
+  }
+}

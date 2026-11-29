@@ -1,0 +1,37 @@
+{
+  "recipe_type": "kalyeah_arena_vista_v1",
+  "arena_name": "Intramuros_Skyline",
+  "playable_ring1_radius_m": 75.0,
+  "calm_background_srgb_range": [45, 165],
+  "ring2_skyline": {
+    "seed": 42,
+    "building_count": 36,
+    "radius_min_m": 95.0,
+    "radius_max_m": 240.0,
+    "height_min_m": 18.0,
+    "height_max_m": 75.0,
+    "base_z_m": -4.0
+  },
+  "ring3_ridges": [
+    {
+      "name": "SM_Vista_Ring3_NearRidge",
+      "radius_m": 420.0,
+      "segments": 64,
+      "base_z_m": -20.0,
+      "peak_min_m": 38.0,
+      "peak_max_m": 115.0,
+      "haze_weight": 0.55,
+      "seed": 101
+    },
+    {
+      "name": "SM_Vista_Ring3_FarMountains",
+      "radius_m": 950.0,
+      "segments": 72,
+      "base_z_m": -35.0,
+      "peak_min_m": 85.0,
+      "peak_max_m": 240.0,
+      "haze_weight": 0.85,
+      "seed": 209
+    }
+  ]
+}

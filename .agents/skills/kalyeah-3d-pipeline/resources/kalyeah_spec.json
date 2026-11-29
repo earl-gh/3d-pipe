@@ -1,0 +1,877 @@
+{
+  "version": "4.0.0",
+  "schema_version": "4.0.0",
+  "project": "Kalyeah",
+  "art_direction": "VALORANT (Asaro planes, matte-satin PBR, Riot vertical value gradient, Gradient Lambert + Fresnel rim)",
+  "gameplay_camera": "Marvel Rivals 3P over-the-shoulder (2.45m behind right shoulder, FOV 65deg, 6v6 vertical acrobatic combat)",
+  "dcc": {
+    "software": "Blender",
+    "version_pinned": "5.2.2 LTS",
+    "python_version": "3.13",
+    "units": "meters (1 BU = 1 m)",
+    "forward_axis": "-Y",
+    "up_axis": "+Z",
+    "ground_z": 0.0,
+    "forbidden_apis": [
+      "action.fcurves",
+      "mesh.use_auto_smooth",
+      "BLENDER_EEVEE_NEXT",
+      "BooleanModifier.solver='FAST'",
+      "scene.node_tree",
+      "scene.compositor_effects",
+      "mesh.relax_edge_loops",
+      "mesh.primitive_quad_sphere_add"
+    ]
+  },
+  "target_engine": {
+    "engine": "Unity (2022 LTS / Unity 6)",
+    "render_pipeline": "URP Forward+ (Flagship 6-8 GB) / URP Forward (Low-Mid 4 GB); SRP Batcher ON, Dynamic Batching OFF",
+    "platform_tier": "Flagship Mobile High-Craft (Wild Rift / VALORANT Mobile / ZZZ visual fidelity, 60-120 FPS sustained)",
+    "runtime_rig_type": "Generic (shared archetype Master Skeleton; Humanoid used OFFLINE for retargeting only!)",
+    "normal_polarity": "OpenGL (+Y Green Up: POS_X, POS_Y, POS_Z)",
+    "axis_conversion": "Unity ModelImporter.bakeAxisConversion = true; Blender FBX bake_space_transform = false on Armatures, true on Static Env/Props",
+    "shader_precision": "half (FP16)",
+    "material_property_block_allowed": false,
+    "per_hero_override_mechanism": "Unity 6.3+ Renderer.SetShaderUserValue (32-bit RSUV bit-packing) or pre-allocated 24-material Team Pool fallback",
+    "mesh_texture_is_readable": false
+  },
+  "naming_conventions": {
+    "val01_regex": "^(SK|SM|T|M|MI|A|PF|VFX|UBX|USP|UCP|UCX)_[A-Z][A-Za-z0-9_]+$",
+    "canonical_unity_roots": [
+      "Assets/Art/Characters/",
+      "Assets/Art/Weapons/",
+      "Assets/Art/Environments/",
+      "Assets/Art/Vistas/",
+      "Assets/Art/VFX/",
+      "Assets/Art/Lobby/"
+    ],
+    "canonical_templates_dir": "assets/templates/"
+  },
+  "archetypes": {
+    "base_kid": {
+      "label": "Small / Compact Kid (e.g., Karding)",
+      "template_blend": "assets/templates/kalyeah_base_kid.blend",
+      "canonical_height_m": 1.50,
+      "height_range_m": [1.45, 1.55],
+      "head_count_ratio": [5.5, 6.0],
+      "shoulder_width_m": [0.34, 0.40],
+      "lod0_tris_budget": [14000, 18000],
+      "character_controller": { "radius_m": 0.30, "height_m": 1.50, "center_y_m": 0.75 },
+      "crit_hurtbox_capsule": { "bone": "head", "radius_m": 0.145, "height_m": 0.30, "offset_m": [0.0, 0.05, 0.0] },
+      "body_hurtbox_capsule": { "bone": "hips", "radius_m": 0.28, "height_m": 1.15, "offset_m": [0.0, 0.10, 0.0] },
+      "overhang_caps_m": {
+        "hat_headgear_max_m": 0.12,
+        "cape_back_max_m": 0.25,
+        "pauldron_shoulder_max_m": 0.08,
+        "silhouette_vs_hurtbox_max_pct": 18.0
+      },
+      "exaggeration_3p": { "hand_scale": 1.15, "foot_scale": 1.15, "weapon_scale": 1.12 }
+    },
+    "base_agile": {
+      "label": "Medium / Agile Duelist-Support",
+      "template_blend": "assets/templates/kalyeah_base_agile.blend",
+      "canonical_height_m": 1.75,
+      "height_range_m": [1.72, 1.78],
+      "head_count_ratio": [7.0, 7.5],
+      "shoulder_width_m": [0.42, 0.48],
+      "lod0_tris_budget": [18000, 24000],
+      "character_controller": { "radius_m": 0.34, "height_m": 1.75, "center_y_m": 0.875 },
+      "crit_hurtbox_capsule": { "bone": "head", "radius_m": 0.135, "height_m": 0.28, "offset_m": [0.0, 0.04, 0.0] },
+      "body_hurtbox_capsule": { "bone": "hips", "radius_m": 0.32, "height_m": 1.38, "offset_m": [0.0, 0.12, 0.0] },
+      "overhang_caps_m": {
+        "hat_headgear_max_m": 0.14,
+        "cape_back_max_m": 0.30,
+        "pauldron_shoulder_max_m": 0.10,
+        "silhouette_vs_hurtbox_max_pct": 16.0
+      },
+      "exaggeration_3p": { "hand_scale": 1.10, "foot_scale": 1.10, "weapon_scale": 1.10 }
+    },
+    "base_heavy": {
+      "label": "Large / Vanguard Tank",
+      "template_blend": "assets/templates/kalyeah_base_heavy.blend",
+      "canonical_height_m": 2.02,
+      "height_range_m": [1.95, 2.10],
+      "head_count_ratio": [7.5, 8.0],
+      "shoulder_width_m": [0.56, 0.68],
+      "lod0_tris_budget": [18000, 24000],
+      "character_controller": { "radius_m": 0.44, "height_m": 2.02, "center_y_m": 1.01 },
+      "crit_hurtbox_capsule": { "bone": "head", "radius_m": 0.155, "height_m": 0.32, "offset_m": [0.0, 0.04, 0.0] },
+      "body_hurtbox_capsule": { "bone": "hips", "radius_m": 0.44, "height_m": 1.60, "offset_m": [0.0, 0.14, 0.0] },
+      "overhang_caps_m": {
+        "hat_headgear_max_m": 0.16,
+        "cape_back_max_m": 0.35,
+        "pauldron_shoulder_max_m": 0.14,
+        "silhouette_vs_hurtbox_max_pct": 15.0
+      },
+      "exaggeration_3p": { "hand_scale": 1.18, "foot_scale": 1.15, "weapon_scale": 1.15 }
+    }
+  },
+  "landmark_schema": {
+    "coordinate_space": "Blender world meters (+Z up, -Y forward, X+ left of character / viewer right in rear view)",
+    "landmarks": [
+      { "id": "L_crown",         "region": "head",      "symmetry_pair": null,            "required": true,  "z_ratio_hint": 1.000 },
+      { "id": "L_nose_tip",      "region": "head",      "symmetry_pair": null,            "required": true,  "z_ratio_hint": 0.905 },
+      { "id": "L_chin",          "region": "head",      "symmetry_pair": null,            "required": true,  "z_ratio_hint": 0.855 },
+      { "id": "L_eye_L",         "region": "head",      "symmetry_pair": "L_eye_R",       "required": true,  "z_ratio_hint": 0.925 },
+      { "id": "L_eye_R",         "region": "head",      "symmetry_pair": "L_eye_L",       "required": true,  "z_ratio_hint": 0.925 },
+      { "id": "L_ear_L",         "region": "head",      "symmetry_pair": "L_ear_R",       "required": false, "z_ratio_hint": 0.915 },
+      { "id": "L_ear_R",         "region": "head",      "symmetry_pair": "L_ear_L",       "required": false, "z_ratio_hint": 0.915 },
+      { "id": "L_neck_base",     "region": "torso",     "symmetry_pair": null,            "required": true,  "z_ratio_hint": 0.820 },
+      { "id": "L_clavicle_pit",  "region": "torso",     "symmetry_pair": null,            "required": true,  "z_ratio_hint": 0.805 },
+      { "id": "L_sternum",       "region": "torso",     "symmetry_pair": null,            "required": true,  "z_ratio_hint": 0.720 },
+      { "id": "L_waist",         "region": "torso",     "symmetry_pair": null,            "required": true,  "z_ratio_hint": 0.600 },
+      { "id": "L_pelvis_center", "region": "torso",     "symmetry_pair": null,            "required": true,  "z_ratio_hint": 0.525 },
+      { "id": "L_crotch",        "region": "torso",     "symmetry_pair": null,            "required": true,  "z_ratio_hint": 0.475 },
+      { "id": "L_shoulder_L",    "region": "arm_L",     "symmetry_pair": "L_shoulder_R",  "required": true,  "z_ratio_hint": 0.805 },
+      { "id": "L_shoulder_R",    "region": "arm_R",     "symmetry_pair": "L_shoulder_L",  "required": true,  "z_ratio_hint": 0.805 },
+      { "id": "L_elbow_L",       "region": "arm_L",     "symmetry_pair": "L_elbow_R",     "required": true,  "z_ratio_hint": 0.655 },
+      { "id": "L_elbow_R",       "region": "arm_R",     "symmetry_pair": "L_elbow_L",     "required": true,  "z_ratio_hint": 0.655 },
+      { "id": "L_wrist_L",       "region": "arm_L",     "symmetry_pair": "L_wrist_R",     "required": true,  "z_ratio_hint": 0.525 },
+      { "id": "L_wrist_R",       "region": "arm_R",     "symmetry_pair": "L_wrist_L",     "required": true,  "z_ratio_hint": 0.525 },
+      { "id": "L_hand_tip_L",    "region": "arm_L",     "symmetry_pair": "L_hand_tip_R",  "required": false, "z_ratio_hint": 0.455 },
+      { "id": "L_hand_tip_R",    "region": "arm_R",     "symmetry_pair": "L_hand_tip_L",  "required": false, "z_ratio_hint": 0.455 },
+      { "id": "L_hip_L",         "region": "leg_L",     "symmetry_pair": "L_hip_R",       "required": true,  "z_ratio_hint": 0.505 },
+      { "id": "L_hip_R",         "region": "leg_R",     "symmetry_pair": "L_hip_L",       "required": true,  "z_ratio_hint": 0.505 },
+      { "id": "L_knee_L",        "region": "leg_L",     "symmetry_pair": "L_knee_R",      "required": true,  "z_ratio_hint": 0.275 },
+      { "id": "L_knee_R",        "region": "leg_R",     "symmetry_pair": "L_knee_L",      "required": true,  "z_ratio_hint": 0.275 },
+      { "id": "L_ankle_L",       "region": "leg_L",     "symmetry_pair": "L_ankle_R",     "required": true,  "z_ratio_hint": 0.055 },
+      { "id": "L_ankle_R",       "region": "leg_R",     "symmetry_pair": "L_ankle_L",     "required": true,  "z_ratio_hint": 0.055 },
+      { "id": "L_toe_L",         "region": "leg_L",     "symmetry_pair": "L_toe_R",       "required": true,  "z_ratio_hint": 0.015 },
+      { "id": "L_toe_R",         "region": "leg_R",     "symmetry_pair": "L_toe_L",       "required": true,  "z_ratio_hint": 0.015 },
+      { "id": "L_heel_L",        "region": "leg_L",     "symmetry_pair": "L_heel_R",      "required": false, "z_ratio_hint": 0.015 },
+      { "id": "L_heel_R",        "region": "leg_R",     "symmetry_pair": "L_heel_L",      "required": false, "z_ratio_hint": 0.015 }
+    ]
+  },
+  "hero_budgets": {
+    "lod0_flagship_tris_standard": [18000, 24000],
+    "lod0_flagship_tris_compact_kid": [14000, 18000],
+    "lod1_mid_tris": [10000, 13000],
+    "lod2_far_budget_tris": [5000, 6500],
+    "max_materials_gameplay": 2,
+    "max_materials_with_vfx_slot": 3,
+    "max_skinned_mesh_renderers_exported": 2,
+    "export_smr_names": ["SK_Hero_Body", "SK_Hero_GearHair"],
+    "head_hair_tri_share_pct": [35.0, 42.0],
+    "upper_torso_back_cape_tri_share_pct": [28.0, 34.0],
+    "canonical_deform_bones_lod0": 62,
+    "min_deform_bones_lod0": 55,
+    "max_deform_bones_lod0": 75,
+    "max_deform_bones_lod1": 55,
+    "max_deform_bones_lod2": 32,
+    "max_skin_influences_lod0_lod1": 4,
+    "max_skin_influences_lod2": 2,
+    "min_skin_weight_prune": 0.01,
+    "weight_sum_tolerance": 0.0001,
+    "max_dynamic_spring_bones_lod0": 12,
+    "max_dynamic_spring_bones_lod1": 6,
+    "max_dynamic_spring_bones_lod2": 0,
+    "aim_lane_clearance_m": {
+      "x_range": [0.18, 0.35],
+      "z_range_ratio_of_height": [0.74, 0.94]
+    }
+  },
+  "non_character_budgets": {
+    "hero_weapon_3p_tris": [3500, 8000],
+    "hero_prop_tris": [800, 3500],
+    "foliage_tree_tris": [1500, 4500],
+    "foliage_max_empty_alpha_pct": 20.0,
+    "melee_smear_arc_tris": [40, 80],
+    "modular_grid_m": 4.0,
+    "min_corridor_width_3p_m": 4.0,
+    "min_ceiling_height_3p_m": 4.5,
+    "interior_ceiling_height_range_m": [4.5, 6.0],
+    "aerial_flight_airspace_m": [12.0, 20.0],
+    "calm_env_albedo_srgb": [45, 165],
+    "calm_env_max_hsv_saturation": 0.45,
+    "zfight_coplanar_tol_m": 0.002,
+    "trim_sheet_res": 2048,
+    "trim_sheet_texel_density_px_per_m": 512,
+    "lightmap_uv1_min_margin_px": 3,
+    "vista_rings": {
+      "ring1_playable_radius_m": [0, 80],
+      "ring2_midground_radius_m": [80, 300],
+      "ring2_tris_budget": [30000, 80000],
+      "ring2_draw_calls": [6, 12],
+      "ring3_horizon_radius_m": [300, 2000],
+      "ring3_tris_budget": [5000, 20000],
+      "ring3_draw_calls": [2, 4],
+      "ring2_plus_ring3_draw_call_cap": 16
+    },
+    "scene_visible_tris_mobile": [250000, 550000],
+    "scene_draw_calls_mobile": [120, 300]
+  },
+  "trim_sheet_v_bands_2048": {
+    "texture_res_px": 2048,
+    "grid_snap_px": 128,
+    "texel_density_px_per_m": 512,
+    "bands": [
+      { "id": "band0_walls_floors",      "label": "Walls, Plasters & Base Masonry",  "v_min": 0.0000, "v_max": 0.5000, "px_range": [0, 1024],    "height_px": 1024, "world_height_m": 2.00 },
+      { "id": "band1_cornices_bevels",   "label": "Cornices, Bevels & Trim Moldings", "v_min": 0.5000, "v_max": 0.6875, "px_range": [1024, 1408], "height_px": 384,  "world_height_m": 0.75 },
+      { "id": "band2_metal_rails_pipes", "label": "Metal Rails, Pipes & Frames",      "v_min": 0.6875, "v_max": 0.8750, "px_range": [1408, 1792], "height_px": 384,  "world_height_m": 0.75 },
+      { "id": "band3_stripes_signage",   "label": "Stripes, Signage & Painted Accents","v_min": 0.8750, "v_max": 1.0000, "px_range": [1792, 2048], "height_px": 256,  "world_height_m": 0.50 }
+    ]
+  },
+  "lod_generation": {
+    "lod1_ratio": 0.50,
+    "lod2_ratio": 0.25,
+    "head_protect_min_z_ratio": 0.78,
+    "lod1_strip_blendshapes": true,
+    "lod2_strip_blendshapes": true,
+    "lod1_max_deform_bones": 55,
+    "lod1_max_dynamic_springs": 6,
+    "lod2_max_deform_bones": 32,
+    "lod2_max_dynamic_springs": 0,
+    "lod2_max_skin_influences": 2,
+    "lod2_collapse_bone_prefixes": [
+      "def_cape_", "def_hair_", "def_cloth_", "def_strap_",
+      "thumb_", "index_", "middle_", "ring_", "pinky_", "finger_", "eyelid_"
+    ],
+    "preserve_custom_normals_via_data_transfer": true
+  },
+  "topology_and_uv": {
+    "max_ngons": 0,
+    "max_zero_area_faces": 0,
+    "max_face_joint_star_poles_val6_plus": 0,
+    "hard_edge_on_uv_seam_required_pct": 100.0,
+    "min_uv_coverage_pct": 72.0,
+    "max_conformal_distortion_gt_1_5x_pct": 10.0,
+    "face_to_midbody_td_ratio": [1.5, 1.85],
+    "back_hair_shoulder_to_midbody_td_ratio": [1.2, 1.6],
+    "uv_padding_single_side_px": {
+      "512": 4,
+      "1024": 8,
+      "2048": 16,
+      "4096": 32
+    },
+    "uv_gutter_min_px": {
+      "512": 8,
+      "1024": 16,
+      "2048": 32,
+      "4096": 64
+    },
+    "mirror_bake_u_offset": 1.0,
+    "triangulate_quad_method": "FIXED",
+    "triangulate_ngon_method": "BEAUTY"
+  },
+  "textures_and_pbr": {
+    "albedo_srgb_clamp": [38, 235],
+    "riot_value_gradient_mult": {
+      "feet_z0": 0.78,
+      "mid_z50": 1.0,
+      "upper_chest_head_z85": 1.08
+    },
+    "cavity_ao_warm_tint_rgb": [0.32, 0.16, 0.12],
+    "cavity_ao_strength": 0.25,
+    "maes_channels": {
+      "R": "AmbientOcclusion (linear)",
+      "G": "Smoothness = 1.0 - Roughness (linear, 6-bit priority)",
+      "B": "Metallic (binary 0.0 or 1.0, linear)",
+      "A": "Emissive / AbilityGlowMask (0.0 off to 1.0 ult glow, linear)"
+    },
+    "smoothness_ranges": {
+      "skin": [0.34, 0.40],
+      "matte_cloth_cardboard": [0.09, 0.18],
+      "stylized_hair": [0.38, 0.46],
+      "eva_rubber_sole": [0.22, 0.48],
+      "metal_accent": [0.68, 0.86],
+      "eye_cornea": [0.92, 0.96]
+    },
+    "valorant_top_down_hemisphere": {
+      "up_mult": 1.06,
+      "down_mult": 0.92
+    },
+    "valorant_material_presets": {
+      "skin":            { "smoothness": 0.36, "metallic": 0.0, "shadow_tint_rgb": [0.48, 0.20, 0.16], "albedo_srgb": [110, 228], "painterly_filter": 0.65 },
+      "hair":            { "smoothness": 0.42, "metallic": 0.0, "shadow_tint_rgb": [0.20, 0.18, 0.34], "albedo_srgb": [38,  215], "painterly_filter": 0.55 },
+      "eye_cornea":      { "smoothness": 0.94, "metallic": 0.0, "shadow_tint_rgb": [0.42, 0.44, 0.62], "albedo_srgb": [200, 225], "painterly_filter": 0.20 },
+      "cloth_white":     { "smoothness": 0.14, "metallic": 0.0, "shadow_tint_rgb": [0.46, 0.52, 0.68], "albedo_srgb": [175, 232], "painterly_filter": 0.70 },
+      "cloth_dark":      { "smoothness": 0.15, "metallic": 0.0, "shadow_tint_rgb": [0.16, 0.22, 0.32], "albedo_srgb": [42,  110], "painterly_filter": 0.70 },
+      "cloth_red":       { "smoothness": 0.16, "metallic": 0.0, "shadow_tint_rgb": [0.36, 0.10, 0.18], "albedo_srgb": [95,  215], "painterly_filter": 0.65 },
+      "leather":         { "smoothness": 0.35, "metallic": 0.0, "shadow_tint_rgb": [0.28, 0.14, 0.18], "albedo_srgb": [48,  155], "painterly_filter": 0.60 },
+      "cardboard":       { "smoothness": 0.10, "metallic": 0.0, "shadow_tint_rgb": [0.42, 0.26, 0.18], "albedo_srgb": [120, 215], "painterly_filter": 0.70 },
+      "rubber":          { "smoothness": 0.44, "metallic": 0.0, "shadow_tint_rgb": [0.20, 0.24, 0.32], "albedo_srgb": [42,  160], "painterly_filter": 0.60 },
+      "eva_sole":        { "smoothness": 0.25, "metallic": 0.0, "shadow_tint_rgb": [0.34, 0.38, 0.48], "albedo_srgb": [160, 228], "painterly_filter": 0.65 },
+      "plastic":         { "smoothness": 0.52, "metallic": 0.0, "shadow_tint_rgb": [0.28, 0.32, 0.40], "albedo_srgb": [48,  225], "painterly_filter": 0.55 },
+      "metal_bare":      { "smoothness": 0.78, "metallic": 1.0, "shadow_tint_rgb": [0.26, 0.34, 0.48], "albedo_srgb": [115, 232], "painterly_filter": 0.40 },
+      "metal_gold":      { "smoothness": 0.80, "metallic": 1.0, "shadow_tint_rgb": [0.48, 0.26, 0.10], "albedo_srgb": [165, 235], "painterly_filter": 0.40 },
+      "metal_painted":   { "smoothness": 0.58, "metallic": 0.0, "shadow_tint_rgb": [0.24, 0.30, 0.42], "albedo_srgb": [55,  220], "painterly_filter": 0.55 },
+      "wood":            { "smoothness": 0.24, "metallic": 0.0, "shadow_tint_rgb": [0.34, 0.18, 0.12], "albedo_srgb": [68,  170], "painterly_filter": 0.70 },
+      "concrete":        { "smoothness": 0.15, "metallic": 0.0, "shadow_tint_rgb": [0.30, 0.32, 0.40], "albedo_srgb": [52,  158], "painterly_filter": 0.75 },
+      "stone":           { "smoothness": 0.20, "metallic": 0.0, "shadow_tint_rgb": [0.26, 0.28, 0.38], "albedo_srgb": [58,  162], "painterly_filter": 0.70 },
+      "grass_foliage":   { "smoothness": 0.22, "metallic": 0.0, "shadow_tint_rgb": [0.14, 0.34, 0.30], "albedo_srgb": [65,  175], "painterly_filter": 0.65 },
+      "water":           { "smoothness": 0.94, "metallic": 0.0, "shadow_tint_rgb": [0.10, 0.24, 0.42], "albedo_srgb": [22,  175], "painterly_filter": 0.30 },
+      "glass_visor":     { "smoothness": 0.95, "metallic": 0.0, "shadow_tint_rgb": [0.14, 0.20, 0.34], "albedo_srgb": [40,  120], "painterly_filter": 0.20 }
+    },
+    "normal_map_qa": {
+      "min_std_dev": 0.015,
+      "min_blue_channel": 0.45,
+      "dither_lsb": 1.0
+    },
+    "unity_astc": {
+      "flagship": {
+        "ram_tier_gb": "6-8",
+        "addressables_label": "HD_Gameplay",
+        "base": "ASTC_5x5",
+        "normal": "ASTC_4x4",
+        "maes": "ASTC_5x5",
+        "max_size_body": 2048,
+        "max_size_gear": 2048,
+        "gear_range_px": [1024, 2048]
+      },
+      "mid": {
+        "ram_tier_gb": "4",
+        "addressables_label": "SD_Gameplay",
+        "base": "ASTC_6x6",
+        "normal": "ASTC_5x5",
+        "maes": "ASTC_6x6",
+        "max_size_body": 1024,
+        "max_size_gear": 1024
+      },
+      "low": {
+        "ram_tier_gb": "4",
+        "addressables_label": "SD_Gameplay",
+        "base": "ASTC_6x6",
+        "normal": "ASTC_6x6",
+        "maes": "ASTC_6x6",
+        "max_size_body": 1024,
+        "max_size_gear": 512,
+        "env_fallback": "ASTC_8x8"
+      },
+      "lobby": {
+        "context": "HeroSelect_Locker_MVP_Showcase",
+        "addressables_label": "Lobby_Showcase",
+        "release_on_match_load": true,
+        "base": "ASTC_4x4",
+        "normal": "ASTC_4x4",
+        "maes": "ASTC_4x4",
+        "max_size_body": 2048,
+        "max_size_gear": 2048
+      }
+    }
+  },
+  "skeleton_contract": {
+    "bind_pose": "35deg relaxed A-pose",
+    "twist_hierarchy": "child (each twist bone is a direct child of its driving upper/lower limb bone)",
+    "canonical_deform_bone_count": 62,
+    "core_deform_bones": [
+      "root", "hips", "spine", "chest", "upper_chest", "neck", "head",
+      "jaw", "eye_L", "eye_R",
+      "shoulder_L", "upper_arm_L", "upper_arm_twist_L", "lower_arm_L", "lower_arm_twist_L", "hand_L",
+      "shoulder_R", "upper_arm_R", "upper_arm_twist_R", "lower_arm_R", "lower_arm_twist_R", "hand_R",
+      "upper_leg_L", "upper_leg_twist_L", "lower_leg_L", "foot_L", "toe_L",
+      "upper_leg_R", "upper_leg_twist_R", "lower_leg_R", "foot_R", "toe_R"
+    ],
+    "finger_deform_bones": [
+      "thumb_01_L", "thumb_02_L", "thumb_03_L",
+      "index_01_L", "index_02_L", "index_03_L",
+      "middle_01_L", "middle_02_L", "middle_03_L",
+      "ring_01_L", "ring_02_L", "ring_03_L",
+      "pinky_01_L", "pinky_02_L", "pinky_03_L",
+      "thumb_01_R", "thumb_02_R", "thumb_03_R",
+      "index_01_R", "index_02_R", "index_03_R",
+      "middle_01_R", "middle_02_R", "middle_03_R",
+      "ring_01_R", "ring_02_R", "ring_03_R",
+      "pinky_01_R", "pinky_02_R", "pinky_03_R"
+    ],
+    "eyelid_deform_bones": [
+      "eyelid_upper_L", "eyelid_lower_L",
+      "eyelid_upper_R", "eyelid_lower_R"
+    ],
+    "twist_bones_spec": {
+      "upper_arm_twist_L": { "parent": "upper_arm_L", "driver": "upper_arm_L", "ratio": -0.50 },
+      "upper_arm_twist_R": { "parent": "upper_arm_R", "driver": "upper_arm_R", "ratio": -0.50 },
+      "lower_arm_twist_L": { "parent": "lower_arm_L", "driver": "hand_L",      "ratio": 0.50 },
+      "lower_arm_twist_R": { "parent": "lower_arm_R", "driver": "hand_R",      "ratio": 0.50 },
+      "upper_leg_twist_L": { "parent": "upper_leg_L", "driver": "upper_leg_L", "ratio": -0.50 },
+      "upper_leg_twist_R": { "parent": "upper_leg_R", "driver": "upper_leg_R", "ratio": -0.50 }
+    },
+    "bone_hierarchy": {
+      "root":              { "parent": null,          "role": "root_motion", "blender_roll_deg": 0.0,    "lod_strip_at": null },
+      "hips":              { "parent": "root",        "role": "core",        "blender_roll_deg": 0.0,    "lod_strip_at": null },
+      "spine":             { "parent": "hips",        "role": "core",        "blender_roll_deg": 0.0,    "lod_strip_at": null },
+      "chest":             { "parent": "spine",       "role": "core",        "blender_roll_deg": 0.0,    "lod_strip_at": null },
+      "upper_chest":       { "parent": "chest",       "role": "core",        "blender_roll_deg": 0.0,    "lod_strip_at": null },
+      "neck":              { "parent": "upper_chest", "role": "core",        "blender_roll_deg": 0.0,    "lod_strip_at": null },
+      "head":              { "parent": "neck",        "role": "core",        "blender_roll_deg": 0.0,    "lod_strip_at": null },
+      "jaw":               { "parent": "head",        "role": "face",        "blender_roll_deg": 0.0,    "lod_strip_at": "LOD2" },
+      "eye_L":             { "parent": "head",        "role": "face",        "blender_roll_deg": 0.0,    "lod_strip_at": "LOD2" },
+      "eye_R":             { "parent": "head",        "role": "face",        "blender_roll_deg": 0.0,    "lod_strip_at": "LOD2" },
+      "eyelid_upper_L":    { "parent": "head",        "role": "face_opt",    "blender_roll_deg": 0.0,    "lod_strip_at": "LOD1" },
+      "eyelid_lower_L":    { "parent": "head",        "role": "face_opt",    "blender_roll_deg": 0.0,    "lod_strip_at": "LOD1" },
+      "eyelid_upper_R":    { "parent": "head",        "role": "face_opt",    "blender_roll_deg": 0.0,    "lod_strip_at": "LOD1" },
+      "eyelid_lower_R":    { "parent": "head",        "role": "face_opt",    "blender_roll_deg": 0.0,    "lod_strip_at": "LOD1" },
+      "shoulder_L":        { "parent": "upper_chest", "role": "arm",         "blender_roll_deg": 0.0,    "lod_strip_at": null },
+      "upper_arm_L":       { "parent": "shoulder_L",  "role": "arm",         "blender_roll_deg": -90.0,  "lod_strip_at": null },
+      "upper_arm_twist_L": { "parent": "upper_arm_L", "role": "twist",       "blender_roll_deg": -90.0,  "lod_strip_at": "LOD2" },
+      "lower_arm_L":       { "parent": "upper_arm_L", "role": "arm",         "blender_roll_deg": -90.0,  "lod_strip_at": null },
+      "lower_arm_twist_L": { "parent": "lower_arm_L", "role": "twist",       "blender_roll_deg": -90.0,  "lod_strip_at": "LOD2" },
+      "hand_L":            { "parent": "lower_arm_L", "role": "arm",         "blender_roll_deg": -90.0,  "lod_strip_at": null },
+      "shoulder_R":        { "parent": "upper_chest", "role": "arm",         "blender_roll_deg": 0.0,    "lod_strip_at": null },
+      "upper_arm_R":       { "parent": "shoulder_R",  "role": "arm",         "blender_roll_deg": 90.0,   "lod_strip_at": null },
+      "upper_arm_twist_R": { "parent": "upper_arm_R", "role": "twist",       "blender_roll_deg": 90.0,   "lod_strip_at": "LOD2" },
+      "lower_arm_R":       { "parent": "upper_arm_R", "role": "arm",         "blender_roll_deg": 90.0,   "lod_strip_at": null },
+      "lower_arm_twist_R": { "parent": "lower_arm_R", "role": "twist",       "blender_roll_deg": 90.0,   "lod_strip_at": "LOD2" },
+      "hand_R":            { "parent": "lower_arm_R", "role": "arm",         "blender_roll_deg": 90.0,   "lod_strip_at": null },
+      "upper_leg_L":       { "parent": "hips",        "role": "leg",         "blender_roll_deg": 0.0,    "lod_strip_at": null },
+      "upper_leg_twist_L": { "parent": "upper_leg_L", "role": "twist",       "blender_roll_deg": 0.0,    "lod_strip_at": "LOD2" },
+      "lower_leg_L":       { "parent": "upper_leg_L", "role": "leg",         "blender_roll_deg": 0.0,    "lod_strip_at": null },
+      "foot_L":            { "parent": "lower_leg_L", "role": "leg",         "blender_roll_deg": 0.0,    "lod_strip_at": null },
+      "toe_L":             { "parent": "foot_L",      "role": "leg",         "blender_roll_deg": 0.0,    "lod_strip_at": "LOD2" },
+      "upper_leg_R":       { "parent": "hips",        "role": "leg",         "blender_roll_deg": 0.0,    "lod_strip_at": null },
+      "upper_leg_twist_R": { "parent": "upper_leg_R", "role": "twist",       "blender_roll_deg": 0.0,    "lod_strip_at": "LOD2" },
+      "lower_leg_R":       { "parent": "upper_leg_R", "role": "leg",         "blender_roll_deg": 0.0,    "lod_strip_at": null },
+      "foot_R":            { "parent": "lower_leg_R", "role": "leg",         "blender_roll_deg": 0.0,    "lod_strip_at": null },
+      "toe_R":             { "parent": "foot_R",      "role": "leg",         "blender_roll_deg": 0.0,    "lod_strip_at": "LOD2" },
+      "thumb_01_L":        { "parent": "hand_L",      "role": "finger",      "blender_roll_deg": -45.0,  "lod_strip_at": "LOD2" },
+      "thumb_02_L":        { "parent": "thumb_01_L",  "role": "finger",      "blender_roll_deg": -45.0,  "lod_strip_at": "LOD2" },
+      "thumb_03_L":        { "parent": "thumb_02_L",  "role": "finger",      "blender_roll_deg": -45.0,  "lod_strip_at": "LOD1" },
+      "index_01_L":        { "parent": "hand_L",      "role": "finger",      "blender_roll_deg": -90.0,  "lod_strip_at": "LOD2" },
+      "index_02_L":        { "parent": "index_01_L",  "role": "finger",      "blender_roll_deg": -90.0,  "lod_strip_at": "LOD2" },
+      "index_03_L":        { "parent": "index_02_L",  "role": "finger",      "blender_roll_deg": -90.0,  "lod_strip_at": "LOD1" },
+      "middle_01_L":       { "parent": "hand_L",      "role": "finger",      "blender_roll_deg": -90.0,  "lod_strip_at": "LOD2" },
+      "middle_02_L":       { "parent": "middle_01_L", "role": "finger",      "blender_roll_deg": -90.0,  "lod_strip_at": "LOD2" },
+      "middle_03_L":       { "parent": "middle_02_L", "role": "finger",      "blender_roll_deg": -90.0,  "lod_strip_at": "LOD1" },
+      "ring_01_L":         { "parent": "hand_L",      "role": "finger",      "blender_roll_deg": -90.0,  "lod_strip_at": "LOD2" },
+      "ring_02_L":         { "parent": "ring_01_L",   "role": "finger",      "blender_roll_deg": -90.0,  "lod_strip_at": "LOD1" },
+      "ring_03_L":         { "parent": "ring_02_L",   "role": "finger",      "blender_roll_deg": -90.0,  "lod_strip_at": "LOD1" },
+      "pinky_01_L":        { "parent": "hand_L",      "role": "finger",      "blender_roll_deg": -90.0,  "lod_strip_at": "LOD2" },
+      "pinky_02_L":        { "parent": "pinky_01_L",  "role": "finger",      "blender_roll_deg": -90.0,  "lod_strip_at": "LOD1" },
+      "pinky_03_L":        { "parent": "pinky_02_L",  "role": "finger",      "blender_roll_deg": -90.0,  "lod_strip_at": "LOD1" },
+      "thumb_01_R":        { "parent": "hand_R",      "role": "finger",      "blender_roll_deg": 45.0,   "lod_strip_at": "LOD2" },
+      "thumb_02_R":        { "parent": "thumb_01_R",  "role": "finger",      "blender_roll_deg": 45.0,   "lod_strip_at": "LOD2" },
+      "thumb_03_R":        { "parent": "thumb_02_R",  "role": "finger",      "blender_roll_deg": 45.0,   "lod_strip_at": "LOD1" },
+      "index_01_R":        { "parent": "hand_R",      "role": "finger",      "blender_roll_deg": 90.0,   "lod_strip_at": "LOD2" },
+      "index_02_R":        { "parent": "index_01_R",  "role": "finger",      "blender_roll_deg": 90.0,   "lod_strip_at": "LOD2" },
+      "index_03_R":        { "parent": "index_02_R",  "role": "finger",      "blender_roll_deg": 90.0,   "lod_strip_at": "LOD1" },
+      "middle_01_R":       { "parent": "hand_R",      "role": "finger",      "blender_roll_deg": 90.0,   "lod_strip_at": "LOD2" },
+      "middle_02_R":       { "parent": "middle_01_R", "role": "finger",      "blender_roll_deg": 90.0,   "lod_strip_at": "LOD2" },
+      "middle_03_R":       { "parent": "middle_02_R", "role": "finger",      "blender_roll_deg": 90.0,   "lod_strip_at": "LOD1" },
+      "ring_01_R":         { "parent": "hand_R",      "role": "finger",      "blender_roll_deg": 90.0,   "lod_strip_at": "LOD2" },
+      "ring_02_R":         { "parent": "ring_01_R",   "role": "finger",      "blender_roll_deg": 90.0,   "lod_strip_at": "LOD1" },
+      "ring_03_R":         { "parent": "ring_02_R",   "role": "finger",      "blender_roll_deg": 90.0,   "lod_strip_at": "LOD1" },
+      "pinky_01_R":        { "parent": "hand_R",      "role": "finger",      "blender_roll_deg": 90.0,   "lod_strip_at": "LOD2" },
+      "pinky_02_R":        { "parent": "pinky_01_R",  "role": "finger",      "blender_roll_deg": 90.0,   "lod_strip_at": "LOD1" },
+      "pinky_03_R":        { "parent": "pinky_02_R",  "role": "finger",      "blender_roll_deg": 90.0,   "lod_strip_at": "LOD1" }
+    },
+    "mandatory_vfx_sockets": [
+      "socket_hand_R",
+      "socket_hand_L",
+      "socket_chest",
+      "socket_head",
+      "socket_back",
+      "socket_feet"
+    ],
+    "optional_hero_sockets": [
+      "socket_holster_back",
+      "socket_pelvis"
+    ],
+    "moved_to_weapon_sockets": {
+      "socket_weapon_muzzle": "Moved to weapon_skeleton_contract.sockets (socket_muzzle) in v4.0.0"
+    },
+    "unity_optimize_game_objects_exposed_transforms": [
+      "socket_*",
+      "def_cape_*",
+      "def_hair_*",
+      "def_cloth_*",
+      "def_strap_*",
+      "hips", "chest",
+      "upper_leg_L", "upper_leg_R",
+      "upper_arm_L", "upper_arm_R",
+      "head", "jaw", "eye_L", "eye_R",
+      "ik_*"
+    ],
+    "dynamic_leaf_prefixes": ["def_cape_", "def_hair_", "def_cloth_", "def_strap_"],
+    "blendshapes_target_smr": "SK_Hero_Body",
+    "core_blendshapes": [
+      "Blink_Half", "Blink_Full", "Brow_Angry", "Brow_Up",
+      "Mouth_Smirk", "Mouth_Open", "Mouth_Shout", "Jaw_Drop"
+    ]
+  },
+  "facial_rig_contract": {
+    "target_smr": "SK_Hero_Body",
+    "blendshape_normals_import_mode": "Import",
+    "blink_architecture": "Progressive two-stage Blink_Half (0->0.5) -> Blink_Full (0.5->1.0) or eyeball-pivot eyelid_upper/lower_L/R bones; single linear blink morph banned to prevent cornea clip",
+    "eye_material_policy": {
+      "gameplay": "Single-mesh opaque stylized eye UV-packed onto M_Hero_Body (preserves <=2 opaque gameplay materials)",
+      "lobby_showcase_optional": "Dual-shell glossy cornea (smoothness 0.94) allowed on Lobby Showcase rig"
+    },
+    "shapes_16_lr_and_visemes": [
+      "Blink_Half_L", "Blink_Half_R",
+      "Blink_Full_L", "Blink_Full_R",
+      "Brow_Angry_L", "Brow_Angry_R",
+      "Brow_Up_L", "Brow_Up_R",
+      "Mouth_Smile_L", "Mouth_Smile_R",
+      "Mouth_Frown_L", "Mouth_Frown_R",
+      "Viseme_AA", "Viseme_EE", "Viseme_OO", "Viseme_FV"
+    ],
+    "extended_lobby_visemes": [
+      "Viseme_CH", "Viseme_MBP", "Viseme_TH", "Viseme_SS", "Viseme_U", "Viseme_Sil"
+    ],
+    "wrap_exclusion_vertex_groups": [
+      "excl_mouth_bag", "excl_teeth", "excl_tongue", "excl_eyeballs", "excl_tight_fingers"
+    ],
+    "lod_policy": {
+      "lod0_gameplay": "Active (jaw/eye/eyelid bones + core shapes)",
+      "lod0_lobby": "Full active (16 L/R + visemes + micro-saccades)",
+      "lod1": "0 blendshapes (jaw + eye bones only)",
+      "lod2": "0 blendshapes (static head)"
+    }
+  },
+  "colorblind_team_palettes": {
+    "Default": {
+      "ally_rim_hex": "#1EA7FD",
+      "enemy_rim_hex": "#FF3B4E",
+      "neutral_objective_hex": "#FFC83D",
+      "overshield_hex": "#4CE0B3",
+      "crit_ult_hex": "#FF8C24"
+    },
+    "Deuteranopia": {
+      "ally_rim_hex": "#2998FF",
+      "enemy_rim_hex": "#FFD21F",
+      "neutral_objective_hex": "#E6F4FF",
+      "overshield_hex": "#7AE6FF",
+      "crit_ult_hex": "#FF9E1B"
+    },
+    "Protanopia": {
+      "ally_rim_hex": "#1C8CFF",
+      "enemy_rim_hex": "#FFE033",
+      "neutral_objective_hex": "#ECEBFF",
+      "overshield_hex": "#66E0FF",
+      "crit_ult_hex": "#FFB020"
+    },
+    "Tritanopia": {
+      "ally_rim_hex": "#00D4E6",
+      "enemy_rim_hex": "#FF2E63",
+      "neutral_objective_hex": "#FFF2CC",
+      "overshield_hex": "#99F6E4",
+      "crit_ult_hex": "#FF5E7E"
+    },
+    "cvd_qa_thresholds": {
+      "min_ally_enemy_delta_e_cvd": 28.0,
+      "min_luminance_contrast_ratio": 3.0,
+      "max_env_hsv_saturation": 0.45
+    }
+  },
+  "weapon_skeleton_contract": {
+    "origin_rule": "Primary grip pivot at world (0,0,0) facing -Y in Blender (aligns cleanly to Hero socket_hand_R; exempt from ground Z=0 rule)",
+    "runtime_rig_type": "Generic (preserved on /Weapons/ when deform bones exist)",
+    "bones": {
+      "wpn_root":    { "parent": null,       "role": "weapon_root_grip" },
+      "wpn_slide":   { "parent": "wpn_root", "role": "reciprocating_slide_or_bolt" },
+      "wpn_mag":     { "parent": "wpn_root", "role": "detachable_magazine" },
+      "wpn_trigger": { "parent": "wpn_root", "role": "trigger_pivot" },
+      "wpn_core":    { "parent": "wpn_root", "role": "ability_energy_core_or_drum" }
+    },
+    "sockets": [
+      "socket_muzzle",
+      "socket_grip_L",
+      "socket_shell_eject",
+      "socket_holster",
+      "socket_ads_eye"
+    ],
+    "offhand_ik": {
+      "target_socket": "socket_grip_L",
+      "constraint": "Unity Animation Rigging TwoBoneIKConstraint",
+      "requires_exposed_transform": true
+    }
+  },
+  "gadget_budgets": {
+    "throwable_tris": [800, 1800],
+    "deployable_micro_tris": [1200, 2500],
+    "max_materials": 1,
+    "texture_atlas_px": 512,
+    "max_bones": 4,
+    "astc_format": "ASTC_5x5"
+  },
+  "tps_camera_rig": {
+    "blender_offset_m": [0.42, 2.45, 0.22],
+    "unity_offset_m": [0.42, 0.22, -2.45],
+    "fov_deg": 65.0,
+    "aim_convergence_min_clamp_m": 3.0,
+    "aim_convergence_max_ray_m": 120.0,
+    "blocked_shot_muzzle_indicator": true,
+    "wall_clip_spring_arm_radius_m": 0.22,
+    "proximity_hero_dither": {
+      "pattern": "Bayer_4x4",
+      "fade_start_m": 0.85,
+      "fade_full_m": 0.35
+    },
+    "flip_camera_horizon_stabilization": true,
+    "aim_lane_clear_zone_m": {
+      "x_range": [0.18, 0.35],
+      "z_ratio": [0.74, 0.94],
+      "max_intrusion_pct": 5.0
+    }
+  },
+  "vfx_budgets": {
+    "melee_smear_arc_tris": [40, 80],
+    "beam_tether_tris": [32, 96],
+    "energy_shield_dome_tris": [180, 420],
+    "shockwave_ring_telegraph_tris": [48, 128],
+    "projectile_orb_tris": [60, 220],
+    "pooled_shell_tris_max": 40,
+    "polar_radial_uv_contract": "U = normalized angle [0..1], V = normalized radius [0..1]",
+    "vertex_color_channels": {
+      "R": "ErosionMask",
+      "G": "EdgeSoftness",
+      "B": "AnimPhaseOffset",
+      "A": "MasterAlphaFade"
+    },
+    "uv2_flowmap_supported": true,
+    "flipbook_atlases": {
+      "grids": ["4x4", "8x8"],
+      "max_res": 1024,
+      "astc": "ASTC_5x5"
+    },
+    "uber_shader": "Kalyeah_VFX_Uber_URP",
+    "max_ult_clash_overdraw_6v6": 3.0,
+    "camera_depth_soft_particles_allowed": {
+      "low": false,
+      "mid": false,
+      "flagship": false
+    }
+  },
+  "construct_budgets": {
+    "qa_mode_flag": "--mode construct",
+    "micro_deployable": {
+      "examples": ["traps", "beacons", "sensor_darts", "mines"],
+      "tris_lod0": [1500, 4000],
+      "tris_lod1": [800, 2000],
+      "max_materials": 1,
+      "tex_res": 512,
+      "max_bones": 6
+    },
+    "turret_or_pet": {
+      "examples": ["auto_turrets", "combat_drones", "companion_pets"],
+      "tris_lod0": [4000, 10000],
+      "tris_lod1": [2000, 5000],
+      "max_materials": 1,
+      "tex_res": 1024,
+      "max_bones": 24,
+      "single_axis_mechanical_rig": ["root", "base", "yaw", "pitch", "recoil", "socket_muzzle"]
+    },
+    "mech_or_large_summon": {
+      "examples": ["piloted_mechs", "ultimate_golems", "destructible_barricades"],
+      "tris_lod0": [18000, 26000],
+      "tris_lod1": [9000, 13000],
+      "tris_lod2": [4500, 6500],
+      "max_materials": 2,
+      "tex_res": 2048,
+      "max_bones": 60
+    }
+  },
+  "urp_quality_tiers": {
+    "Low": {
+      "renderer": "URP_Forward",
+      "ram_class_gb": "4",
+      "render_scale": 0.75,
+      "msaa": "Disabled",
+      "hdr": false,
+      "csm_cascades": 1,
+      "shadow_res": 1024,
+      "shadow_dist_m": 25.0,
+      "require_depth_texture": false,
+      "require_opaque_texture": false,
+      "bloom": "Off",
+      "target_fps": 60,
+      "maximum_lod_level": 1
+    },
+    "Mid": {
+      "renderer": "URP_Forward",
+      "ram_class_gb": "4",
+      "render_scale": 0.85,
+      "msaa": "2x",
+      "hdr": false,
+      "csm_cascades": 2,
+      "shadow_res": 1024,
+      "shadow_dist_m": 35.0,
+      "require_depth_texture": false,
+      "require_opaque_texture": false,
+      "bloom": "FastMobile",
+      "target_fps": 60,
+      "maximum_lod_level": 1
+    },
+    "Flagship": {
+      "renderer": "URP_ForwardPlus",
+      "ram_class_gb": "6-8+",
+      "render_scale": 1.0,
+      "msaa": "4x",
+      "hdr": true,
+      "csm_cascades": 2,
+      "shadow_res": 2048,
+      "shadow_dist_m": 45.0,
+      "require_depth_texture": false,
+      "require_opaque_texture": false,
+      "bloom": "MobileHQ",
+      "target_fps": 120,
+      "maximum_lod_level": 0
+    },
+    "Lobby": {
+      "renderer": "URP_ForwardPlus",
+      "ram_class_gb": "All (Single Hero / 6-Hero MVP Podium)",
+      "render_scale": 1.0,
+      "msaa": "4x",
+      "hdr": true,
+      "csm_cascades": 2,
+      "shadow_res": 2048,
+      "shadow_dist_m": 6.0,
+      "require_depth_texture": false,
+      "require_opaque_texture": false,
+      "bloom": "MobileHQ",
+      "target_fps": 60,
+      "maximum_lod_level": 0,
+      "showcase_lens_fov_deg": [32.0, 40.0],
+      "combat_rim_enabled": false
+    }
+  },
+  "lighting": {
+    "lightmapper": "Progressive GPU",
+    "mixed_lighting_mode": {
+      "flagship": "Shadowmask",
+      "low_mid": "Subtractive"
+    },
+    "lightmap_texels_per_m": {
+      "ring1_hero_cover_focal": 24,
+      "ring1_combat_floors_walls": 16,
+      "ring1_roofs_out_of_play": 8,
+      "ring2_ring3_vista": 0
+    },
+    "lightmap_max_atlas_size_px": {
+      "low_mid": 1024,
+      "flagship": 2048
+    },
+    "reflection_probes": {
+      "box_projection": true,
+      "resolution_px": 128,
+      "hdr": false,
+      "refresh_mode": "Baked_OnAwake"
+    },
+    "aerial_light_probe_volume_z_m": [0.0, 20.0],
+    "exposure_mode": "Fixed (Auto-Exposure banned in competitive matches)",
+    "tonemapping": "Neutral / ACES Mobile",
+    "global_fog": {
+      "unified_rings": ["Ring1_Trim", "Ring1_Ground", "Foliage", "Water", "Ring2_Skyline", "Ring3_Horizon"],
+      "hero_max_fog_clamp": 0.35
+    }
+  },
+  "level_metrics": {
+    "modular_grid_m": 4.0,
+    "min_corridor_width_m": 4.0,
+    "min_ceiling_height_m": 4.5,
+    "interior_ceiling_range_m": [4.5, 6.0],
+    "doorway_clear_m": { "width": 2.4, "height": 3.2 },
+    "low_cover_height_m": 1.15,
+    "mid_cover_height_m": 1.60,
+    "full_cover_height_m": 2.25,
+    "jump_height_m": 1.45,
+    "double_jump_height_m": 2.70,
+    "dash_gap_m": 6.0,
+    "wall_jump_corridor_max_m": 4.0,
+    "mantle_height_range_m": [1.20, 2.60],
+    "step_offset_max_m": 0.35,
+    "max_walkable_ramp_deg": 35.0,
+    "crouch_clearance_m": 1.20,
+    "sightline_bands_m": { "cqc": [4.0, 15.0], "mid": [15.0, 35.0], "sniper_max": 55.0 },
+    "aerial_flight_airspace_m": [12.0, 20.0],
+    "kill_z_below_floor_m": -12.0
+  },
+  "physics_layers": {
+    "layers": {
+      "0_Default":           { "collides_with": ["PlayerCapsule", "WorldSolid", "Projectile"], "umbra_occluder": false },
+      "6_WorldSolid":        { "collides_with": ["PlayerCapsule", "Projectile", "CameraCollision", "BreakableCover"], "umbra_occluder": true },
+      "7_PlayerCapsule":     { "collides_with": ["WorldSolid", "BreakableCover", "TriggerZone"], "umbra_occluder": false },
+      "8_Hurtbox":           { "collides_with": ["Projectile"], "umbra_occluder": false },
+      "9_Projectile":        { "collides_with": ["WorldSolid", "Hurtbox", "BreakableCover"], "umbra_occluder": false },
+      "10_CameraCollision":  { "collides_with": ["WorldSolid", "BreakableCover"], "ignores": ["ThinRails", "Foliage", "PlayerCapsule", "Hurtbox", "VFX_NoCollide"], "umbra_occluder": false },
+      "11_BreakableCover":   { "collides_with": ["PlayerCapsule", "Projectile", "CameraCollision"], "umbra_occluder": false, "navmesh_obstacle_carve": true },
+      "12_ThinRailsFoliage": { "collides_with": ["PlayerCapsule"], "umbra_occluder": false },
+      "13_VFX_NoCollide":    { "collides_with": [], "umbra_occluder": false },
+      "14_TriggerZone":      { "collides_with": ["PlayerCapsule"], "umbra_occluder": false }
+    },
+    "umbra_occluder_static_banned_on": ["BreakableCover", "Foliage", "Transparents", "ThinRailsFoliage", "VistaRings"]
+  },
+  "match_memory_budget_mb": {
+    "tier_4gb_low_mid": {
+      "device_ram_gb": 4,
+      "os_oom_cliff_mb": [900, 1400],
+      "total_budget_ceiling_mb": 950,
+      "streaming_mipmaps_memory_budget_mb": 256,
+      "heroes_12_textures_mb": 84,
+      "heroes_12_meshes_anims_mb": 48,
+      "weapons_gadgets_mb": 24,
+      "arena_trim_ground_vista_textures_mb": 110,
+      "arena_lightmaps_probes_mb": 42,
+      "arena_meshes_collision_navmesh_mb": 65,
+      "vfx_flipbooks_meshes_mb": 56,
+      "ui_hud_portraits_mb": 64,
+      "audio_banks_mb": 72,
+      "render_targets_framebuffers_mb": 85,
+      "unity_engine_il2cpp_managed_heap_mb": 300
+    },
+    "tier_6_8gb_flagship": {
+      "device_ram_gb": "6-8",
+      "total_budget_ceiling_mb": 1650,
+      "streaming_mipmaps_memory_budget_mb": 512,
+      "heroes_12_textures_mb": 292,
+      "heroes_12_meshes_anims_mb": 64,
+      "weapons_gadgets_mb": 38,
+      "arena_trim_ground_vista_textures_mb": 180,
+      "arena_lightmaps_probes_mb": 84,
+      "arena_meshes_collision_navmesh_mb": 85,
+      "vfx_flipbooks_meshes_mb": 92,
+      "ui_hud_portraits_mb": 96,
+      "audio_banks_mb": 104,
+      "render_targets_framebuffers_mb": 165,
+      "unity_engine_il2cpp_managed_heap_mb": 450
+    },
+    "lobby_showcase_released_on_match_load": true,
+    "shader_variant_stripping": "Assets/Editor/KalyeahShaderVariantStripper.cs (IPreprocessShaders)",
+    "pso_warmup": "Unity 6 GraphicsStateCollection (fallback: ShaderVariantCollection.WarmUp)"
+  },
+  "audio_surface_registry": {
+    "Surf_Concrete":    { "physics_material": "PM_Surf_Concrete",    "footstep_event": "SFX_FS_Concrete",  "impact_event": "SFX_Imp_Concrete",  "vfx_decal_tag": "Decal_Bullet_Concrete",  "vertex_color_query": null },
+    "Surf_Wood":        { "physics_material": "PM_Surf_Wood",        "footstep_event": "SFX_FS_Wood",      "impact_event": "SFX_Imp_Wood",      "vfx_decal_tag": "Decal_Bullet_Wood",      "vertex_color_query": null },
+    "Surf_Metal":       { "physics_material": "PM_Surf_Metal",       "footstep_event": "SFX_FS_Metal",     "impact_event": "SFX_Imp_Metal",     "vfx_decal_tag": "Decal_Bullet_Metal",     "vertex_color_query": null },
+    "Surf_Puddle":      { "physics_material": "PM_Surf_Puddle",      "footstep_event": "SFX_FS_Water",     "impact_event": "SFX_Imp_Splash",    "vfx_decal_tag": "VFX_Water_Splash",       "vertex_color_query": "Ground_VC.B >= 0.50" },
+    "Surf_Grass":       { "physics_material": "PM_Surf_Grass",       "footstep_event": "SFX_FS_Grass",     "impact_event": "SFX_Imp_Dirt",      "vfx_decal_tag": "Decal_Bullet_Dirt",      "vertex_color_query": "Ground_VC.G >= 0.50" },
+    "Surf_DirtSand":    { "physics_material": "PM_Surf_DirtSand",    "footstep_event": "SFX_FS_DirtSand",  "impact_event": "SFX_Imp_Dirt",      "vfx_decal_tag": "Decal_Bullet_Dirt",      "vertex_color_query": "Ground_VC.R >= 0.50" },
+    "Surf_Cardboard":   { "physics_material": "PM_Surf_Cardboard",   "footstep_event": "SFX_FS_Cardboard", "impact_event": "SFX_Imp_Cardboard", "vfx_decal_tag": "Decal_Bullet_Cardboard", "vertex_color_query": null },
+    "Surf_Stone":       { "physics_material": "PM_Surf_Stone",       "footstep_event": "SFX_FS_Stone",     "impact_event": "SFX_Imp_Stone",     "vfx_decal_tag": "Decal_Bullet_Stone",     "vertex_color_query": null },
+    "Surf_Glass":       { "physics_material": "PM_Surf_Glass",       "footstep_event": "SFX_FS_Glass",     "impact_event": "SFX_Imp_Glass",     "vfx_decal_tag": "Decal_Bullet_Glass",     "vertex_color_query": null },
+    "Surf_Flesh_Cloth": { "physics_material": "PM_Surf_Flesh_Cloth", "footstep_event": null,               "impact_event": "SFX_Imp_HeroBody",  "vfx_decal_tag": "VFX_Hit_Spark",          "vertex_color_query": null }
+  },
+  "fbx_export_unity_skeletal": {
+    "use_selection": true,
+    "object_types": ["MESH", "ARMATURE", "EMPTY"],
+    "global_scale": 1.0,
+    "apply_scale_options": "FBX_SCALE_ALL",
+    "axis_forward": "-Z",
+    "axis_up": "Y",
+    "bake_space_transform": false,
+    "use_mesh_modifiers": false,
+    "mesh_smooth_type": "FACE",
+    "use_tspace": true,
+    "use_triangles": true,
+    "use_armature_deform_only": true,
+    "armature_nodetype": "NULL",
+    "add_leaf_bones": false,
+    "bake_anim_use_all_actions": false,
+    "bake_anim_use_nla_strips": false,
+    "bake_anim_force_startend_keying": true,
+    "bake_anim_simplify_factor": 0.0
+  },
+  "visual_qa_6cam": {
+    "mobile_preview_height_px": 420,
+    "mobile_blur_radius_px": 2,
+    "tps_camera_offset_m": [0.42, 2.45, 0.22],
+    "tps_camera_fov_deg": 65.0,
+    "checkpoints": ["after_wrap", "after_bake_synth", "after_240f_rom"],
+    "visual_diff_thresholds": {
+      "min_silhouette_iou": 0.88,
+      "max_contour_chamfer_pct_h": 2.5,
+      "max_contour_hausdorff_pct_h": 6.5,
+      "min_zone_grayscale_delta_pct": 15.0,
+      "max_aim_lane_intrusion_pct": 5.0
+    }
+  }
+}

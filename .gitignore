@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Blender backups & temp renders
+*.blend1
+*.blend2
+*.blend@
+
+# Local build / QA / export outputs
+build/
+export/
+qa/
+textures/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/

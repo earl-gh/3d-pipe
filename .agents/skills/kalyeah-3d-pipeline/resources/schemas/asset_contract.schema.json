@@ -1,0 +1,568 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kalyeah.studio/schemas/v4.0.0/asset_contract.schema.json",
+  "title": "Kalyeah Phase 0 Asset Contract",
+  "description": "Formal JSON Schema (Draft 2020-12) for frozen Phase 0 <asset>_contract.json files produced after the Principal Tech-Art Grill (Banks A-D) and Gate 1.5 Concept-to-3D Accuracy Bridge. Covers Hero, Weapon, Arena, and Non-Humanoid Construct production contracts for Blender 5.2.2 LTS -> Unity URP Flagship Mobile.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "contract_type",
+    "asset_id",
+    "asset_name",
+    "asset_category",
+    "grill_signoff",
+    "art_direction",
+    "budgets",
+    "materials_and_textures",
+    "audio_surface_tags",
+    "qa_gates",
+    "export_contract"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": {
+      "type": "string",
+      "const": "4.0.0"
+    },
+    "contract_type": {
+      "type": "string",
+      "const": "kalyeah_asset_contract"
+    },
+    "asset_id": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,5}_[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*$",
+      "description": "VAL-01 compliant canonical asset identifier (e.g. SK_Karding, WPN_Karding_Carbine, ENV_Intramuros_Arena, CST_Drone_Scout)."
+    },
+    "asset_name": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 64
+    },
+    "asset_category": {
+      "type": "string",
+      "enum": ["hero", "weapon", "arena", "construct"]
+    },
+    "unity_repo_path": {
+      "type": "string",
+      "pattern": "^Assets/Art/(Characters|Weapons|Environments|Vistas|Constructs|VFX|Lobby)/",
+      "description": "Canonical Unity destination folder."
+    },
+    "grill_signoff": {
+      "type": "object",
+      "required": ["grill_bank", "questions_answered", "gate_1_5_ortho_approved", "frozen_at_iso"],
+      "additionalProperties": false,
+      "properties": {
+        "grill_bank": {
+          "type": "string",
+          "enum": ["Bank_A_Hero", "Bank_B_Weapon_Gadget", "Bank_C_Arena_Vista", "Bank_D_Construct"]
+        },
+        "questions_answered": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 30
+        },
+        "gate_1_5_ortho_approved": { "type": "boolean" },
+        "reference_concept_path": { "type": "string" },
+        "ortho_turnaround_paths": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "front": { "type": "string" },
+            "back": { "type": "string" },
+            "left": { "type": "string" },
+            "right": { "type": "string" },
+            "bare_body_front": { "type": "string" }
+          }
+        },
+        "frozen_at_iso": { "type": "string", "format": "date-time" },
+        "notes": { "type": "string" }
+      }
+    },
+    "art_direction": {
+      "type": "object",
+      "required": ["style_pillar", "palette_60_30_10", "cvd_team_id"],
+      "additionalProperties": false,
+      "properties": {
+        "style_pillar": {
+          "type": "string",
+          "default": "VALORANT Asaro planes + matte-satin PBR + Marvel Rivals 3P readability"
+        },
+        "palette_60_30_10": {
+          "type": "object",
+          "required": ["primary_60_hex", "secondary_30_hex", "accent_10_hex"],
+          "additionalProperties": false,
+          "properties": {
+            "primary_60_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+            "secondary_30_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+            "accent_10_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+            "riot_value_ramp": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "feet_z0_mult": { "type": "number", "minimum": 0.65, "maximum": 0.90 },
+                "mid_z50_mult": { "type": "number", "minimum": 0.95, "maximum": 1.05 },
+                "chest_head_z85_mult": { "type": "number", "minimum": 1.02, "maximum": 1.18 }
+              }
+            },
+            "calm_env_srgb_range": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": 38, "maximum": 180 },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "calm_env_max_hsv_saturation": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 0.45
+            }
+          }
+        },
+        "cvd_team_id": {
+          "type": "object",
+          "required": ["ally_outline_hex", "enemy_outline_hex", "verified_modes"],
+          "additionalProperties": false,
+          "properties": {
+            "ally_outline_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+            "enemy_outline_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+            "deuteranopia_enemy_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+            "protanopia_enemy_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+            "tritanopia_enemy_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+            "verified_modes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["normal", "deuteranopia", "protanopia", "tritanopia"]
+              },
+              "minItems": 3
+            },
+            "min_cvd_delta_e": { "type": "number", "minimum": 15.0, "default": 25.0 }
+          }
+        }
+      }
+    },
+    "budgets": {
+      "type": "object",
+      "required": ["lod0_tris_max", "max_materials_gameplay"],
+      "additionalProperties": true,
+      "properties": {
+        "lod0_tris_min": { "type": "integer", "minimum": 40 },
+        "lod0_tris_max": { "type": "integer", "minimum": 40, "maximum": 100000 },
+        "lod1_tris_max": { "type": "integer", "minimum": 20 },
+        "lod2_tris_max": { "type": "integer", "minimum": 12 },
+        "max_materials_gameplay": { "type": "integer", "minimum": 1, "maximum": 4 },
+        "max_skinned_mesh_renderers": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "deform_bones_lod0": { "type": "integer", "minimum": 0, "maximum": 75 },
+        "deform_bones_lod1_max": { "type": "integer", "minimum": 0, "maximum": 55 },
+        "deform_bones_lod2_max": { "type": "integer", "minimum": 0, "maximum": 32 },
+        "dynamic_spring_bones_lod0_max": { "type": "integer", "minimum": 0, "maximum": 12 },
+        "dynamic_spring_bones_lod1_max": { "type": "integer", "minimum": 0, "maximum": 6 },
+        "dynamic_spring_bones_lod2_max": { "type": "integer", "const": 0 },
+        "max_skin_influences_lod0_lod1": { "type": "integer", "enum": [0, 1, 2, 4] },
+        "max_skin_influences_lod2": { "type": "integer", "enum": [0, 1, 2] },
+        "min_uv_coverage_pct": { "type": "number", "minimum": 50.0, "maximum": 100.0 }
+      }
+    },
+    "hero_spec": {
+      "type": "object",
+      "required": [
+        "archetype",
+        "archetype_template_blend",
+        "anthropometry",
+        "hitbox_capsule",
+        "skeleton",
+        "facial_rig",
+        "modular_gear",
+        "combat_shader_states"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "archetype": {
+          "type": "string",
+          "enum": ["base_kid", "base_agile", "base_heavy"]
+        },
+        "archetype_template_blend": {
+          "type": "string",
+          "enum": [
+            "assets/templates/kalyeah_base_kid.blend",
+            "assets/templates/kalyeah_base_agile.blend",
+            "assets/templates/kalyeah_base_heavy.blend"
+          ]
+        },
+        "anthropometry": {
+          "type": "object",
+          "required": ["target_height_m", "height_tolerance_m", "head_ratio_range", "shoulder_width_m"],
+          "additionalProperties": false,
+          "properties": {
+            "target_height_m": { "type": "number", "minimum": 1.40, "maximum": 2.15 },
+            "height_tolerance_m": { "type": "number", "minimum": 0.01, "maximum": 0.10 },
+            "head_ratio_range": {
+              "type": "array",
+              "items": { "type": "number", "minimum": 4.5, "maximum": 9.0 },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "shoulder_width_m": { "type": "number", "minimum": 0.28, "maximum": 0.80 },
+            "shoulder_width_tolerance_m": { "type": "number", "minimum": 0.01, "maximum": 0.12 },
+            "a_pose_arm_angle_deg": { "type": "number", "const": 35.0 }
+          }
+        },
+        "hitbox_capsule": {
+          "type": "object",
+          "required": ["radius_m", "height_m", "crit_head_radius_m", "max_silhouette_overhang_m"],
+          "additionalProperties": false,
+          "properties": {
+            "radius_m": { "type": "number", "minimum": 0.24, "maximum": 0.60 },
+            "height_m": { "type": "number", "minimum": 1.40, "maximum": 2.15 },
+            "crit_head_radius_m": { "type": "number", "minimum": 0.10, "maximum": 0.24 },
+            "max_silhouette_overhang_m": {
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 0.35,
+              "description": "Max non-hurtbox hat/cape/pauldron overhang beyond gameplay capsule for competitive hit-reg fairness."
+            }
+          }
+        },
+        "skeleton": {
+          "type": "object",
+          "required": ["runtime_rig_type", "deform_bone_count", "dynamic_spring_count", "mandatory_sockets"],
+          "additionalProperties": false,
+          "properties": {
+            "runtime_rig_type": { "type": "string", "const": "Generic" },
+            "deform_bone_count": { "type": "integer", "minimum": 55, "maximum": 75 },
+            "dynamic_spring_count": { "type": "integer", "minimum": 0, "maximum": 12 },
+            "child_twist_bones": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "mandatory_sockets": {
+              "type": "array",
+              "items": { "type": "string", "pattern": "^socket_" },
+              "minItems": 6
+            },
+            "secondary_dynamics_engine": {
+              "type": "string",
+              "enum": ["MagicaCloth2", "BurstSpringBone", "None"]
+            },
+            "hitstop_cloth_freeze_enabled": { "type": "boolean" }
+          }
+        },
+        "facial_rig": {
+          "type": "object",
+          "required": ["target_smr", "eye_shader_mode", "blink_method", "blendshape_list"],
+          "additionalProperties": false,
+          "properties": {
+            "target_smr": { "type": "string" },
+            "eye_shader_mode": {
+              "type": "string",
+              "enum": ["single_mesh_opaque_stylized", "lobby_dual_shell_cornea_swap"]
+            },
+            "blink_method": {
+              "type": "string",
+              "enum": ["progressive_half_to_full_morph", "eyeball_pivot_eyelid_bones"]
+            },
+            "min_cornea_clearance_mm": { "type": "number", "minimum": 0.25, "default": 0.5 },
+            "blendshape_list": {
+              "type": "array",
+              "items": { "type": "string" },
+              "minItems": 8
+            },
+            "viseme_list": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        },
+        "modular_gear": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "material_slot", "skin_mode", "valorant_preset"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "material_slot": { "type": "string" },
+              "skin_mode": {
+                "type": "string",
+                "enum": ["rigid_single_bone", "head_plus_springs", "leaf_chain_only", "foot_toe_split", "deform_transfer"]
+              },
+              "bone": { "type": "string" },
+              "bone_prefix": { "type": "string" },
+              "leg_bleed_max": { "type": "number", "minimum": 0.0, "maximum": 0.0 },
+              "strip_underneath": { "type": "boolean" },
+              "dome_normal_mix": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+              "valorant_preset": { "$ref": "#/$defs/valorantPreset" },
+              "skin_swap_cut_seam": {
+                "type": "string",
+                "enum": ["none", "neck_ring", "wrist_ring", "waist_ring", "ankle_ring"]
+              }
+            }
+          }
+        },
+        "combat_shader_states": {
+          "type": "object",
+          "required": ["per_hero_transport", "supports_hit_flash", "supports_cloak_swap", "supports_dissolve_swap", "supports_cvd_outline"],
+          "additionalProperties": false,
+          "properties": {
+            "per_hero_transport": {
+              "type": "string",
+              "enum": ["Unity6_3_RSUV", "MaterialPool24_Fallback"]
+            },
+            "supports_hit_flash": { "type": "boolean" },
+            "supports_cloak_swap": { "type": "boolean" },
+            "supports_dissolve_swap": { "type": "boolean" },
+            "supports_cvd_outline": { "type": "boolean" },
+            "supports_xray_recon": { "type": "boolean" },
+            "supports_chroma_tint_rgba": { "type": "boolean" }
+          }
+        },
+        "skin_swap_contract": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "base_prefab": { "type": "string" },
+            "locked_cut_seam_rings": {
+              "type": "array",
+              "items": { "type": "string", "enum": ["neck_ring", "wrist_ring", "waist_ring", "ankle_ring"] }
+            },
+            "shared_clip_avatar_compatible": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "weapon_spec": {
+      "type": "object",
+      "required": ["weapon_class", "skeleton_bones", "sockets", "parallax_min_convergence_m", "camo_uv_u_aligned"],
+      "additionalProperties": false,
+      "properties": {
+        "weapon_class": {
+          "type": "string",
+          "enum": ["rifle", "smg", "pistol", "shotgun", "sniper", "melee", "launcher", "gadget"]
+        },
+        "grip_origin_at_zero": { "type": "boolean", "const": true },
+        "skeleton_bones": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^wpn_" },
+          "minItems": 1
+        },
+        "sockets": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^socket_" },
+          "minItems": 2
+        },
+        "offhand_ik_socket": { "type": "string", "default": "socket_grip_L" },
+        "parallax_min_convergence_m": { "type": "number", "minimum": 3.0 },
+        "fwn_bevel_segments": { "type": "integer", "enum": [1, 2] },
+        "camo_uv_u_aligned": { "type": "boolean" },
+        "exploded_bake_offset_m": { "type": "number", "minimum": 0.1 }
+      }
+    },
+    "arena_spec": {
+      "type": "object",
+      "required": ["playable_ring1_radius_m", "min_ceiling_height_m", "vista_ring2_3_draw_calls_max", "trim_sheet_v_bands_2048"],
+      "additionalProperties": false,
+      "properties": {
+        "playable_ring1_radius_m": { "type": "number", "minimum": 20.0, "maximum": 150.0 },
+        "modular_grid_m": { "type": "number", "const": 4.0 },
+        "min_corridor_width_m": { "type": "number", "minimum": 4.0 },
+        "min_ceiling_height_m": { "type": "number", "minimum": 4.5 },
+        "aerial_flight_airspace_m": {
+          "type": "array",
+          "items": { "type": "number", "minimum": 10.0, "maximum": 30.0 },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "vista_ring2_3_draw_calls_max": { "type": "integer", "maximum": 16 },
+        "trim_sheet_v_bands_2048": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": ["name", "v_min", "v_max", "px_height"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "v_min": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+              "v_max": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+              "px_height": { "type": "integer", "multipleOf": 128 }
+            }
+          }
+        },
+        "lightmap_texels_per_m": { "type": "number", "minimum": 4.0, "maximum": 32.0 },
+        "lighting_mode": {
+          "type": "string",
+          "enum": ["Shadowmask", "Subtractive", "BakedIndirect"]
+        },
+        "breakables_enabled": { "type": "boolean" },
+        "tod_preset": {
+          "type": "string",
+          "enum": ["noon_crisp", "golden_hour", "overcast_bright", "night_neon_clear"]
+        }
+      }
+    },
+    "construct_spec": {
+      "type": "object",
+      "required": ["construct_tier", "rig_type", "sockets"],
+      "additionalProperties": false,
+      "properties": {
+        "construct_tier": {
+          "type": "string",
+          "enum": ["micro_deployable_1.5k_4k", "turret_pet_4k_10k", "mech_18k_26k"]
+        },
+        "rig_type": {
+          "type": "string",
+          "enum": ["static_rigid", "single_axis_mechanical", "quadruped_generic", "biped_mech_generic"]
+        },
+        "mechanical_chain": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "sockets": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^socket_" }
+        },
+        "destructible_prefab_swap": { "type": "boolean" }
+      }
+    },
+    "materials_and_textures": {
+      "type": "object",
+      "required": ["normal_polarity", "maes_packed", "gameplay_astc", "lobby_astc", "material_slots"],
+      "additionalProperties": false,
+      "properties": {
+        "normal_polarity": { "type": "string", "const": "OpenGL_Y_Plus" },
+        "maes_packed": { "type": "boolean", "const": true },
+        "gameplay_astc": {
+          "type": "object",
+          "required": ["flagship_normal", "flagship_base_maes", "body_res", "gear_res", "sd_low_mid_res"],
+          "additionalProperties": false,
+          "properties": {
+            "flagship_normal": { "type": "string", "const": "ASTC_4x4" },
+            "flagship_base_maes": { "type": "string", "const": "ASTC_5x5" },
+            "body_res": { "type": "integer", "enum": [512, 1024, 2048] },
+            "gear_res": { "type": "integer", "enum": [512, 1024, 2048] },
+            "sd_low_mid_res": { "type": "integer", "enum": [512, 1024] },
+            "sd_low_mid_format": { "type": "string", "const": "ASTC_6x6" }
+          }
+        },
+        "lobby_astc": {
+          "type": "object",
+          "required": ["dedicated_lobby_set", "res", "format", "release_on_match_load"],
+          "additionalProperties": false,
+          "properties": {
+            "dedicated_lobby_set": { "type": "boolean" },
+            "res": { "type": "integer", "const": 2048 },
+            "format": { "type": "string", "const": "ASTC_4x4" },
+            "release_on_match_load": { "type": "boolean", "const": true }
+          }
+        },
+        "material_slots": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": ["material_name", "shader", "valorant_presets", "resolution"],
+            "additionalProperties": false,
+            "properties": {
+              "material_name": { "type": "string", "pattern": "^M_" },
+              "shader": { "type": "string" },
+              "valorant_presets": {
+                "type": "array",
+                "items": { "$ref": "#/$defs/valorantPreset" },
+                "minItems": 1
+              },
+              "resolution": { "type": "integer", "enum": [512, 1024, 2048] },
+              "emissive_zones": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
+    "audio_surface_tags": {
+      "type": "object",
+      "required": ["primary_surface", "impact_surfaces"],
+      "additionalProperties": false,
+      "properties": {
+        "primary_surface": { "$ref": "#/$defs/audioSurfaceTag" },
+        "footstep_surface_override": { "$ref": "#/$defs/audioSurfaceTag" },
+        "impact_surfaces": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/audioSurfaceTag" },
+          "minItems": 1
+        }
+      }
+    },
+    "qa_gates": {
+      "type": "object",
+      "required": ["silhouette_iou_min", "aim_lane_intrusion_max_pct", "mobile_preview_height_px", "pairwise_zone_grayscale_delta_min_pct"],
+      "additionalProperties": false,
+      "properties": {
+        "silhouette_iou_min": { "type": "number", "minimum": 0.80, "maximum": 1.0, "default": 0.88 },
+        "contour_chamfer_max_pct_h": { "type": "number", "minimum": 0.5, "maximum": 10.0, "default": 2.5 },
+        "contour_hausdorff_max_pct_h": { "type": "number", "minimum": 1.0, "maximum": 15.0, "default": 6.5 },
+        "aim_lane_intrusion_max_pct": { "type": "number", "minimum": 0.0, "maximum": 15.0, "default": 5.0 },
+        "mobile_preview_height_px": { "type": "integer", "const": 420 },
+        "mobile_blur_radius_px": { "type": "integer", "const": 2 },
+        "pairwise_zone_grayscale_delta_min_pct": { "type": "number", "minimum": 15.0, "default": 15.0 },
+        "checkpoints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["after_wrap", "after_bake_synth", "after_240f_rom"]
+          }
+        }
+      }
+    },
+    "export_contract": {
+      "type": "object",
+      "required": ["target_engine", "fbx_path", "textures_dir", "generate_lods", "roundtrip_verify"],
+      "additionalProperties": false,
+      "properties": {
+        "target_engine": { "type": "string", "const": "Unity_URP_Flagship_Mobile" },
+        "fbx_path": { "type": "string" },
+        "textures_dir": { "type": "string" },
+        "qa_report_dir": { "type": "string" },
+        "generate_lods": { "type": "boolean" },
+        "roundtrip_verify": { "type": "boolean", "const": true },
+        "addressables_group": { "type": "string" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "asset_category": { "const": "hero" } } },
+      "then": { "required": ["hero_spec"] }
+    },
+    {
+      "if": { "properties": { "asset_category": { "const": "weapon" } } },
+      "then": { "required": ["weapon_spec"] }
+    },
+    {
+      "if": { "properties": { "asset_category": { "const": "arena" } } },
+      "then": { "required": ["arena_spec"] }
+    },
+    {
+      "if": { "properties": { "asset_category": { "const": "construct" } } },
+      "then": { "required": ["construct_spec"] }
+    }
+  ],
+  "$defs": {
+    "valorantPreset": {
+      "type": "string",
+      "enum": [
+        "skin", "hair", "eye_cornea", "cloth_white", "cloth_dark", "cloth_red",
+        "leather", "cardboard", "rubber", "eva_sole", "plastic",
+        "metal_bare", "metal_gold", "metal_painted", "wood",
+        "concrete", "stone", "grass_foliage", "water", "glass_visor"
+      ]
+    },
+    "audioSurfaceTag": {
+      "type": "string",
+      "enum": [
+        "Surf_Concrete", "Surf_Wood", "Surf_Metal", "Surf_Puddle",
+        "Surf_Grass", "Surf_DirtSand", "Surf_Cardboard", "Surf_Flesh_Cloth", "Surf_Stone", "Surf_Glass"
+      ]
+    }
+  }
+}

@@ -1,0 +1,237 @@
+{
+  "version": "4.0.0",
+  "schema_version": "4.0.0",
+  "recipe_type": "kalyeah_hero_v4",
+  "hero_name": "Karding",
+  "contract_json": ".agents/skills/kalyeah-3d-pipeline/examples/hero_contract_example.json",
+  "archetype": "base_kid",
+  "archetype_template": "assets/templates/kalyeah_base_kid.blend",
+  "compact_kid_budget": true,
+  "target_height_m": 1.50,
+  "highpoly_prep": {
+    "raw_source_mesh": "karding_v4/stage0_highpoly_source.blend",
+    "auto_orient_minus_y": true,
+    "ground_z": 0.0,
+    "weld_distance_m": 0.0001,
+    "landmarks_json": "karding_v4/stage0_landmarks.json",
+    "ortho_reference_front_png": "karding_v4/refs/karding_ortho_front.png",
+    "ortho_reference_back_png": "karding_v4/refs/karding_ortho_back.png",
+    "ortho_reference_left_png": "karding_v4/refs/karding_ortho_left.png",
+    "ortho_reference_right_png": "karding_v4/refs/karding_ortho_right.png"
+  },
+  "wrap_settings": {
+    "warp_armature_and_sockets": true,
+    "jacobian_shape_key_transfer": true,
+    "exclusion_vertex_groups": ["excl_mouth_bag", "excl_teeth", "excl_tongue", "excl_eyeballs", "excl_tight_fingers"],
+    "shrinkwrap_iters": 2,
+    "taubin_lambda": 0.35,
+    "taubin_mu": -0.37,
+    "taubin_iters": 4
+  },
+  "modular_gear": [
+    {
+      "name": "SK_Karding_Mask",
+      "material": "M_Karding_GearHair",
+      "skin_mode": "rigid_single_bone",
+      "bone": "head",
+      "strip_underneath": false,
+      "material_preset": "cardboard"
+    },
+    {
+      "name": "SK_Karding_Hair",
+      "material": "M_Karding_GearHair",
+      "skin_mode": "head_plus_springs",
+      "bone_prefix": "def_hair_",
+      "dome_normal_mix": 0.65,
+      "rectify_uv_v": true,
+      "strip_underneath": true,
+      "material_preset": "hair"
+    },
+    {
+      "name": "SK_Karding_Cape",
+      "material": "M_Karding_GearHair",
+      "skin_mode": "leaf_chain_only",
+      "bone_prefix": "def_cape_",
+      "leg_bleed_max": 0.0,
+      "strip_underneath": false,
+      "material_preset": "cloth_red"
+    },
+    {
+      "name": "SK_Karding_Tsinelas",
+      "material": "M_Karding_GearHair",
+      "skin_mode": "foot_toe_split",
+      "strip_underneath": false,
+      "material_preset": "eva_sole"
+    }
+  ],
+  "uv_and_td": {
+    "sync_hard_edges_to_uv_seams": true,
+    "mirror_u_offset": 1.0,
+    "face_td_ratio": 1.70,
+    "back_hair_shoulder_td_ratio": 1.35,
+    "min_uv_coverage_pct": 74.0
+  },
+  "bake_zones": [
+    {
+      "$schema": "../resources/schemas/bake_zones.schema.json",
+      "schema_version": "4.0.0",
+      "bake_set_name": "Karding_Body",
+      "asset_category": "hero_body",
+      "resolution": 2048,
+      "normal_polarity": "OpenGL_Y_Plus",
+      "calm_env_mode": false,
+      "cage_settings": {
+        "extrusion_m": 0.006,
+        "max_ray_dist_m": 0.015,
+        "weld_highpoly_dist_m": 0.0001,
+        "self_intersection_clamp": true,
+        "margin_px": 16,
+        "exploded_bake": false
+      },
+      "bake_pairs": [
+        {
+          "low_object": "SK_Karding_Body",
+          "high_object": "HP_Karding_Body",
+          "zone_role": "face_head",
+          "target_td_multiplier": 1.70,
+          "preset_overrides": {
+            "Mat_Skin": "skin",
+            "Mat_Eyes": "eye_cornea",
+            "Mat_Shirt": "cloth_white",
+            "Mat_Shorts": "cloth_dark"
+          },
+          "metallic_albedo_emission_bypass": true,
+          "emissive_mask_slots": ["ult_bracer_sigil"]
+        }
+      ],
+      "maes_pack": {
+        "R": "AmbientOcclusion",
+        "G": "Smoothness",
+        "B": "Metallic",
+        "A": "EmissiveGlowMask"
+      },
+      "output_maps": {
+        "base_map": "karding_v4/textures/T_Karding_Body_BaseMap.png",
+        "bump_map": "karding_v4/textures/T_Karding_Body_BumpMap.png",
+        "maes_map": "karding_v4/textures/T_Karding_Body_MAESMap.png",
+        "qa_telemetry_json": "karding_v4/qa/bake_body_telemetry.json"
+      }
+    },
+    {
+      "$schema": "../resources/schemas/bake_zones.schema.json",
+      "schema_version": "4.0.0",
+      "bake_set_name": "Karding_GearHair",
+      "asset_category": "hero_gear_hair",
+      "resolution": 2048,
+      "normal_polarity": "OpenGL_Y_Plus",
+      "calm_env_mode": false,
+      "cage_settings": {
+        "extrusion_m": 0.006,
+        "max_ray_dist_m": 0.015,
+        "weld_highpoly_dist_m": 0.0001,
+        "self_intersection_clamp": true,
+        "margin_px": 16,
+        "exploded_bake": true
+      },
+      "bake_pairs": [
+        {
+          "low_object": "SK_Karding_Mask",
+          "high_object": "HP_Karding_Mask",
+          "zone_role": "face_head",
+          "target_td_multiplier": 1.50,
+          "preset_overrides": {
+            "Mat_Mask": "cardboard",
+            "Mat_MaskBuckle": "metal_bare"
+          },
+          "metallic_albedo_emission_bypass": true,
+          "emissive_mask_slots": ["mask_eye_slit_ult"]
+        },
+        {
+          "low_object": "SK_Karding_Hair",
+          "high_object": "HP_Karding_Hair",
+          "zone_role": "back_hair_shoulder",
+          "target_td_multiplier": 1.35,
+          "preset_overrides": { "*": "hair" },
+          "metallic_albedo_emission_bypass": true
+        },
+        {
+          "low_object": "SK_Karding_Cape",
+          "high_object": "HP_Karding_Cape",
+          "zone_role": "upper_torso",
+          "target_td_multiplier": 1.25,
+          "preset_overrides": { "*": "cloth_red" },
+          "metallic_albedo_emission_bypass": true
+        },
+        {
+          "low_object": "SK_Karding_Tsinelas",
+          "high_object": "HP_Karding_Tsinelas",
+          "zone_role": "feet_soles",
+          "target_td_multiplier": 0.75,
+          "preset_overrides": {
+            "Mat_Sole": "eva_sole",
+            "Mat_Strap": "rubber"
+          },
+          "metallic_albedo_emission_bypass": true
+        }
+      ],
+      "maes_pack": {
+        "R": "AmbientOcclusion",
+        "G": "Smoothness",
+        "B": "Metallic",
+        "A": "EmissiveGlowMask"
+      },
+      "output_maps": {
+        "base_map": "karding_v4/textures/T_Karding_GearHair_BaseMap.png",
+        "bump_map": "karding_v4/textures/T_Karding_GearHair_BumpMap.png",
+        "maes_map": "karding_v4/textures/T_Karding_GearHair_MAESMap.png",
+        "qa_telemetry_json": "karding_v4/qa/bake_gear_telemetry.json"
+      }
+    }
+  ],
+  "baking_and_textures": {
+    "body_res": 2048,
+    "gear_res": 2048,
+    "extrusion_m": 0.006,
+    "max_ray_dist_m": 0.015,
+    "normal_polarity": "OpenGL_Y_Plus",
+    "metallic_emission_albedo_bypass": true,
+    "maes_pack": true,
+    "astc_profiles": {
+      "flagship_gameplay": "2K Body / 1K-2K GearHair (ASTC_4x4 N, ASTC_5x5 Base/_MAESMap)",
+      "low_mid_4gb_gameplay": "1K ASTC_6x6 via Addressables SD_Gameplay",
+      "lobby_showcase": "2K ASTC_4x4 dedicated Lobby_Showcase (released on match load)"
+    }
+  },
+  "skeleton_and_lods": {
+    "canonical_deform_bones_lod0": 62,
+    "lod0_deform_bone_range": [55, 75],
+    "lod0_max_dynamic_springs": 12,
+    "lod1_max_deform_bones": 55,
+    "lod1_max_dynamic_springs": 6,
+    "lod2_max_deform_bones": 32,
+    "lod2_max_dynamic_springs": 0,
+    "lod2_max_skin_influences": 2,
+    "preserve_custom_normals_on_lods": true,
+    "generate_lods": true
+  },
+  "qa_and_checkpoints": {
+    "checkpoints": ["after_wrap", "after_bake_synth", "after_240f_rom"],
+    "run_240f_rom": true,
+    "min_silhouette_iou": 0.88,
+    "max_contour_chamfer_pct_h": 2.5,
+    "max_contour_hausdorff_pct_h": 6.5,
+    "max_aim_lane_intrusion_pct": 5.0,
+    "mobile_preview_height_px": 420,
+    "mobile_blur_radius_px": 2,
+    "run_cvd_simulation": true
+  },
+  "export": {
+    "target_engine": "Unity_URP_Flagship_Mobile",
+    "runtime_rig": "Generic",
+    "merge_to_max_smrs": 2,
+    "export_smr_names": ["SK_Karding_Body_LOD0", "SK_Karding_GearHair_LOD0"],
+    "out_fbx": "karding_v4/export/SK_Karding.fbx",
+    "visual_qa_sheet": "karding_v4/renders/karding_6cam_qa.png",
+    "visual_diff_report_json": "karding_v4/qa/karding_visual_diff_qa.json"
+  }
+}

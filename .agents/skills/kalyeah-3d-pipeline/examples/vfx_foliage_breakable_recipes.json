@@ -1,0 +1,159 @@
+{
+  "schema_version": "4.0.0",
+  "recipe_type": "kalyeah_world_vfx_foliage_breakable_v4",
+  "arena_name": "Intramuros_Skyline",
+  "foliage_prep": {
+    "script": "kalyeah_foliage_prep.py",
+    "shader": "Kalyeah/Env/Foliage_WindCard_URP",
+    "tree_budget_tris": [1500, 4500],
+    "max_dead_alpha_pct": 20.0,
+    "alpha_cutoff": 0.5,
+    "canopy_dome_normals": {
+      "enabled": true,
+      "dome_center_z_ratio": 0.38,
+      "dome_normal_mix": 0.85
+    },
+    "wind_vertex_color": {
+      "attribute_name": "Color",
+      "channels": {
+        "R": "branch_phase_per_island",
+        "G": "tip_flutter_radial",
+        "B": "trunk_sway_height_pow1_6",
+        "A": "canopy_dome_ao"
+      },
+      "ao_range": [0.28, 1.0]
+    },
+    "assets": [
+      {
+        "name": "SM_Foliage_AcaciaTree_01",
+        "trunk_object": "SM_Foliage_AcaciaTree_01_Trunk",
+        "canopy_objects": ["SM_Foliage_AcaciaTree_01_Canopy"],
+        "leaf_alpha_image": "textures/foliage/T_AcaciaLeafCard_BaseMap.png",
+        "mip_maps_preserve_coverage": true
+      },
+      {
+        "name": "SM_Foliage_PalmCluster_01",
+        "trunk_object": "SM_Foliage_PalmCluster_01_Trunk",
+        "canopy_objects": ["SM_Foliage_PalmCluster_01_Fronds"],
+        "leaf_alpha_image": "textures/foliage/T_PalmFrond_BaseMap.png",
+        "mip_maps_preserve_coverage": true
+      }
+    ]
+  },
+  "terrain_and_water_vc": {
+    "script": "kalyeah_env_terrain_breakable.py",
+    "ring1_ground": {
+      "shader": "Kalyeah/Env/TriVertexBlend_URP",
+      "object_name": "SM_Arena_Ring1_Ground",
+      "color_attribute": "Color",
+      "channels": {
+        "R": "dirt_sand_edge_blend",
+        "G": "grass_brick_perimeter_blend",
+        "B": "wet_puddle_depression_mask",
+        "A": "obstacle_contact_ao"
+      },
+      "puddle_z_threshold_m": 0.04,
+      "puddle_max_slope_deg": 5.0,
+      "calm_env_albedo_srgb": [45, 165],
+      "calm_env_max_hsv_saturation": 0.45,
+      "audio_surface_query": {
+        "VC_R_gt_0.5": "Surf_Concrete",
+        "VC_G_gt_0.5": "Surf_Grass",
+        "VC_B_gt_0.4": "Surf_Puddle"
+      }
+    },
+    "stylized_water": {
+      "shader": "Kalyeah/Env/StylizedWater_URP",
+      "object_name": "SM_Arena_FountainWater",
+      "color_attribute": "Color",
+      "shore_objects": ["SM_Arena_FountainBasin"],
+      "max_depth_m": 1.8,
+      "foam_width_m": 0.45,
+      "edge_fade_m": 0.18,
+      "channels": {
+        "R": "normalized_depth",
+        "G": "shore_foam_mask",
+        "B": "flow_ripple_phase",
+        "A": "shoreline_alpha_feather"
+      }
+    }
+  },
+  "breakable_cover": {
+    "script": "kalyeah_env_terrain_breakable.py",
+    "mode": "breakable",
+    "mobile_strategy": "prefab_swap_plus_pooled_debris",
+    "navmesh_obstacle_carve": true,
+    "occluder_static_forbidden": true,
+    "assets": [
+      {
+        "source_object": "SM_Cover_WoodenCrate_Breakable",
+        "chunk_count": 8,
+        "seed": 42,
+        "interior_material": "M_Breakable_WoodInterior",
+        "max_tris_per_chunk": 180,
+        "require_watertight_manifold": true,
+        "center_origin_to_com": true,
+        "audio_surface": "Surf_Wood"
+      },
+      {
+        "source_object": "SM_Cover_ConcreteBarrier_Breakable",
+        "chunk_count": 10,
+        "seed": 107,
+        "interior_material": "M_Breakable_ConcreteInterior",
+        "max_tris_per_chunk": 220,
+        "require_watertight_manifold": true,
+        "center_origin_to_com": true,
+        "audio_surface": "Surf_Concrete"
+      }
+    ]
+  },
+  "vfx_ability_meshes": {
+    "builder_script": "kalyeah_hardsurface_weapon_prep.py",
+    "qa_script": "kalyeah_env_terrain_breakable.py",
+    "shader": "Kalyeah/VFX/VFX_Uber_URP",
+    "max_ult_clash_overdraw": 3.0,
+    "soft_particles_depth_texture_low_mid": false,
+    "vertex_color_contract": {
+      "R": "dissolve_erosion_mask",
+      "G": "edge_softness",
+      "B": "animation_phase_offset",
+      "A": "alpha_fade_edge_to_zero"
+    },
+    "meshes": [
+      {
+        "name": "VFX_Karding_MeleeSmear_01",
+        "vfx_type": "melee_smear",
+        "tri_budget": [40, 80],
+        "require_polar_uv": false,
+        "require_edge_alpha_fade": true,
+        "uv2_flow_map": true
+      },
+      {
+        "name": "VFX_Karding_UltShockwave_Ring",
+        "vfx_type": "shockwave_ring",
+        "tri_budget": [32, 128],
+        "require_polar_uv": true,
+        "polar_uv_r_min": 0.85,
+        "require_edge_alpha_fade": true,
+        "uv2_flow_map": true
+      },
+      {
+        "name": "VFX_AoE_GroundTelegraph_4m",
+        "vfx_type": "ground_telegraph",
+        "tri_budget": [32, 128],
+        "require_polar_uv": true,
+        "polar_uv_r_min": 0.85,
+        "require_edge_alpha_fade": true,
+        "uv2_flow_map": false
+      },
+      {
+        "name": "VFX_Shield_EnergyDome",
+        "vfx_type": "energy_dome",
+        "tri_budget": [96, 320],
+        "require_polar_uv": false,
+        "require_edge_alpha_fade": true,
+        "uv2_flow_map": true
+      }
+    ]
+  }
+}

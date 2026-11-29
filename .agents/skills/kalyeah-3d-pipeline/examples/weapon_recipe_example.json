@@ -1,0 +1,81 @@
+{
+  "schema_version": "4.0.0",
+  "recipe_type": "kalyeah_weapon_recipe_v4",
+  "weapon_id": "WPN_Karding_ScrapCarbine",
+  "weapon_name": "ScrapCarbine",
+  "weapon_class": "rifle",
+  "owner_hero": "Karding",
+  "unity_repo_path": "Assets/Art/Weapons/ScrapCarbine/",
+  "budgets": {
+    "lod0_tris_min": 3500,
+    "lod0_tris_max": 8000,
+    "lod1_tris_max": 4200,
+    "lod2_tris_max": 1800,
+    "max_materials": 1,
+    "texture_res": 1024,
+    "lobby_showcase_res": 2048,
+    "min_uv_coverage_pct": 74.0
+  },
+  "geometry_and_fwn": {
+    "grip_origin_at_zero": true,
+    "forward_axis": "-Y",
+    "up_axis": "+Z",
+    "bevel_segments": 1,
+    "bevel_width_m": 0.0025,
+    "weighted_normals_keep_sharp": true,
+    "hard_edge_on_uv_seam_required": true,
+    "camo_uv_horizontal_u_aligned": true
+  },
+  "weapon_skeleton_contract": {
+    "armature_name": "Armature_WPN_ScrapCarbine",
+    "runtime_rig_type": "Generic",
+    "bones": [
+      { "name": "wpn_root", "parent": null, "deform": true, "role": "Root grip pivot at (0,0,0) attached to Hero socket_hand_R" },
+      { "name": "wpn_slide", "parent": "wpn_root", "deform": true, "role": "Reciprocating bolt/slide (+Y recoil travel 0.06m)" },
+      { "name": "wpn_mag", "parent": "wpn_root", "deform": true, "role": "Detachable magazine animated during Reload clips" },
+      { "name": "wpn_trigger", "parent": "wpn_root", "deform": true, "role": "Single-axis X pivot trigger pull (-22 deg)" },
+      { "name": "wpn_core", "parent": "wpn_root", "deform": true, "role": "Spinning/glowing energy canister core for Ult overdrive" }
+    ],
+    "sockets": [
+      { "name": "socket_muzzle", "parent_bone": "wpn_root", "local_offset_m": [0.0, -0.58, 0.11], "purpose": "Ballistic tracer & muzzle flash spawn (lives on Weapon, NOT Hero)" },
+      { "name": "socket_grip_L", "parent_bone": "wpn_root", "local_offset_m": [0.0, -0.29, 0.04], "purpose": "Hero Left-Hand TwoBoneIKConstraint target under Optimize Game Objects" },
+      { "name": "socket_shell_eject", "parent_bone": "wpn_slide", "local_offset_m": [-0.03, -0.14, 0.11], "purpose": "Pooled GPU-instanced brass shell eject origin" },
+      { "name": "socket_holster", "parent_bone": "wpn_root", "local_offset_m": [0.0, -0.10, 0.06], "purpose": "Back holster alignment onto Hero socket_back" },
+      { "name": "socket_ads_eye", "parent_bone": "wpn_root", "local_offset_m": [0.0, 0.06, 0.16], "purpose": "Iron-sight / 3P zoom alignment vector" }
+    ]
+  },
+  "tps_parallax_and_ik": {
+    "camera_to_muzzle_min_convergence_m": 3.0,
+    "blocked_shot_indicator_enabled": true,
+    "offhand_ik_blend_clips_disable": ["Reload", "Throw_Gadget", "Melee_Combo_01", "Wall_Climb"],
+    "proximity_dither_bayer_4x4": true
+  },
+  "exploded_bake_config": {
+    "exploded_offset_m": 0.25,
+    "extrusion_m": 0.004,
+    "max_ray_dist_m": 0.012,
+    "normal_polarity": "OpenGL_Y_Plus",
+    "maes_pack": true,
+    "parts": [
+      { "low": "WPN_ScrapCarbine_Receiver_Low", "high": "WPN_ScrapCarbine_Receiver_High", "bone": "wpn_root", "preset": "metal_painted", "explode_dir": [0, 0, 0] },
+      { "low": "WPN_ScrapCarbine_Barrel_Low", "high": "WPN_ScrapCarbine_Barrel_High", "bone": "wpn_root", "preset": "metal_bare", "explode_dir": [0, -1, 0] },
+      { "low": "WPN_ScrapCarbine_Slide_Low", "high": "WPN_ScrapCarbine_Slide_High", "bone": "wpn_slide", "preset": "metal_bare", "explode_dir": [0, 0, 1] },
+      { "low": "WPN_ScrapCarbine_Mag_Low", "high": "WPN_ScrapCarbine_Mag_High", "bone": "wpn_mag", "preset": "plastic", "explode_dir": [0, 0, -1] },
+      { "low": "WPN_ScrapCarbine_Core_Low", "high": "WPN_ScrapCarbine_Core_High", "bone": "wpn_core", "preset": "metal_gold", "explode_dir": [1, 0, 0], "emissive": true }
+    ]
+  },
+  "companion_gadget": {
+    "gadget_id": "GDG_Karding_BoloDisc",
+    "budget_tris": [800, 2200],
+    "texture_res": 512,
+    "preset": "metal_painted",
+    "audio_surface": "Surf_Metal"
+  },
+  "export": {
+    "target_engine": "Unity_URP_Flagship_Mobile",
+    "out_fbx": "karding_v4/export/WPN_Karding_ScrapCarbine.fbx",
+    "textures_dir": "karding_v4/textures/weapons",
+    "generate_lods": true,
+    "qa_mode": "weapon"
+  }
+}

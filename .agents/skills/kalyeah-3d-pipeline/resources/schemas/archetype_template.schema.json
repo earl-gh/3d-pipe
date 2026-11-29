@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kalyeah.studio/schemas/v4.0.0/archetype_template.schema.json",
+  "title": "Kalyeah Canonical Archetype Base-Mesh Template Schema",
+  "description": "Formal JSON Schema (Draft 2020-12) defining canonical base-mesh archetypes (base_kid 1.50m, base_agile 1.75m, base_heavy 2.02m), 62-bone Generic DEF skeleton contracts, landmark dictionaries, exclusion vertex groups, cut-seam rings, and facial morph baselines.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "archetype_id",
+    "template_blend_path",
+    "proportions",
+    "hitbox_hurtbox",
+    "skeleton_contract",
+    "topology_contract",
+    "exclusion_vertex_groups",
+    "cut_seam_rings",
+    "facial_morph_baseline",
+    "landmarks"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "type": "string", "const": "4.0.0" },
+    "archetype_id": {
+      "type": "string",
+      "enum": ["base_kid", "base_agile", "base_heavy"]
+    },
+    "template_blend_path": {
+      "type": "string",
+      "enum": [
+        "assets/templates/kalyeah_base_kid.blend",
+        "assets/templates/kalyeah_base_agile.blend",
+        "assets/templates/kalyeah_base_heavy.blend"
+      ]
+    },
+    "proportions": {
+      "type": "object",
+      "required": ["canonical_height_m", "height_range_m", "head_ratio_range", "shoulder_width_m", "a_pose_deg"],
+      "additionalProperties": false,
+      "properties": {
+        "canonical_height_m": { "type": "number", "enum": [1.50, 1.75, 2.02] },
+        "height_range_m": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "head_ratio_range": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "shoulder_width_m": { "type": "number", "minimum": 0.30, "maximum": 0.78 },
+        "hand_exaggeration_scale": { "type": "number", "minimum": 1.0, "maximum": 1.35 },
+        "foot_exaggeration_scale": { "type": "number", "minimum": 1.0, "maximum": 1.35 },
+        "a_pose_deg": { "type": "number", "const": 35.0 }
+      }
+    },
+    "hitbox_hurtbox": {
+      "type": "object",
+      "required": ["controller_radius_m", "controller_height_m", "crit_head_radius_m", "max_overhang_m"],
+      "additionalProperties": false,
+      "properties": {
+        "controller_radius_m": { "type": "number", "minimum": 0.25, "maximum": 0.55 },
+        "controller_height_m": { "type": "number", "minimum": 1.45, "maximum": 2.10 },
+        "crit_head_radius_m": { "type": "number", "minimum": 0.11, "maximum": 0.22 },
+        "max_overhang_m": { "type": "number", "minimum": 0.08, "maximum": 0.30 }
+      }
+    },
+    "skeleton_contract": {
+      "type": "object",
+      "required": ["armature_name", "runtime_rig_type", "deform_bone_count", "lod_bone_caps", "bones", "sockets"],
+      "additionalProperties": false,
+      "properties": {
+        "armature_name": { "type": "string", "default": "Armature" },
+        "runtime_rig_type": { "type": "string", "const": "Generic" },
+        "deform_bone_count": { "type": "integer", "minimum": 55, "maximum": 75 },
+        "lod_bone_caps": {
+          "type": "object",
+          "required": ["lod0_max", "lod1_max", "lod2_max", "springs_lod0_max", "springs_lod1_max", "springs_lod2_max"],
+          "additionalProperties": false,
+          "properties": {
+            "lod0_max": { "type": "integer", "const": 75 },
+            "lod1_max": { "type": "integer", "const": 55 },
+            "lod2_max": { "type": "integer", "const": 32 },
+            "springs_lod0_max": { "type": "integer", "const": 12 },
+            "springs_lod1_max": { "type": "integer", "const": 6 },
+            "springs_lod2_max": { "type": "integer", "const": 0 }
+          }
+        },
+        "bones": {
+          "type": "array",
+          "minItems": 55,
+          "maxItems": 75,
+          "items": {
+            "type": "object",
+            "required": ["name", "parent", "deform", "roll_deg"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "parent": { "type": ["string", "null"] },
+              "deform": { "type": "boolean" },
+              "roll_deg": { "type": "number", "minimum": -180.0, "maximum": 180.0 },
+              "twist_ratio": { "type": "number", "minimum": -1.0, "maximum": 1.0 },
+              "lod_tier": { "type": "integer", "enum": [0, 1, 2] }
+            }
+          }
+        },
+        "sockets": {
+          "type": "array",
+          "minItems": 6,
+          "items": {
+            "type": "object",
+            "required": ["name", "parent_bone"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string", "pattern": "^socket_" },
+              "parent_bone": { "type": "string" },
+              "local_offset_m": {
+                "type": "array",
+                "items": { "type": "number" },
+                "minItems": 3,
+                "maxItems": 3
+              }
+            }
+          }
+        }
+      }
+    },
+    "topology_contract": {
+      "type": "object",
+      "required": ["body_mesh_name", "max_ngons", "max_non_manifold_edges", "max_influences_per_vertex", "uv_layer_name"],
+      "additionalProperties": false,
+      "properties": {
+        "body_mesh_name": { "type": "string" },
+        "max_ngons": { "type": "integer", "const": 0 },
+        "max_non_manifold_edges": { "type": "integer", "const": 0 },
+        "max_influences_per_vertex": { "type": "integer", "const": 4 },
+        "uv_layer_name": { "type": "string", "default": "UVMap" },
+        "min_uv_coverage_pct": { "type": "number", "minimum": 72.0 }
+      }
+    },
+    "exclusion_vertex_groups": {
+      "type": "array",
+      "description": "Vertex groups excluded from unconstrained BVH shrinkwrap so interior cavities and tight digits never collapse.",
+      "items": {
+        "type": "string",
+        "enum": [
+          "mouth_bag", "teeth", "tongue", "eyeballs", "tight_fingers", "eyelid_inner",
+          "excl_mouth_bag", "excl_teeth", "excl_tongue", "excl_eyeballs", "excl_tight_fingers"
+        ]
+      },
+      "minItems": 5
+    },
+    "cut_seam_rings": {
+      "type": "object",
+      "required": ["neck_ring", "wrist_ring", "waist_ring", "ankle_ring"],
+      "additionalProperties": false,
+      "properties": {
+        "neck_ring": { "$ref": "#/$defs/cutSeamRing" },
+        "wrist_ring": { "$ref": "#/$defs/cutSeamRing" },
+        "waist_ring": { "$ref": "#/$defs/cutSeamRing" },
+        "ankle_ring": { "$ref": "#/$defs/cutSeamRing" }
+      }
+    },
+    "facial_morph_baseline": {
+      "type": "object",
+      "required": ["progressive_blink_keys", "core_expression_keys"],
+      "additionalProperties": false,
+      "properties": {
+        "progressive_blink_keys": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 2
+        },
+        "core_expression_keys": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 8
+        },
+        "viseme_keys": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "landmarks": {
+      "type": "object",
+      "description": "Canonical 3D landmark ID dictionary consumed by kalyeah_wrap_template.py for thin-plate-spline RBF warping.",
+      "minProperties": 12,
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "number" },
+        "minItems": 3,
+        "maxItems": 3
+      }
+    }
+  },
+  "$defs": {
+    "cutSeamRing": {
+      "type": "object",
+      "required": ["vertex_count", "vertex_group", "locked_boundary_normals"],
+      "additionalProperties": false,
+      "properties": {
+        "vertex_count": { "type": "integer", "minimum": 8, "maximum": 48 },
+        "vertex_group": { "type": "string" },
+        "primary_bone": { "type": "string" },
+        "locked_boundary_normals": { "type": "boolean", "const": true }
+      }
+    }
+  }
+}
