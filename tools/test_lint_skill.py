@@ -122,6 +122,16 @@ class LintTest(unittest.TestCase):
         self.assertTrue(any("big.py" in e and "crosses" in e for e in L.errors))
         self.assertTrue(any("frozen" in e for e in L.errors))
 
+    def test_spec_owned_constants_must_not_be_literals(self):
+        hub = self.tmp / "hub"
+        (hub / "scripts").mkdir(parents=True)
+        L.REPO = self.tmp
+        (hub / "scripts" / "a.py").write_text("MIN_CEILING_HEIGHT_M = 4.5\nOTHER = 3\n")
+        (hub / "scripts" / "b.py").write_text("MAX_VISTA_DRAW_CALLS = int(spec['cap'])\n")
+        L.check_spec_owned_constants(hub)
+        self.assertEqual(len(L.errors), 1, L.errors)
+        self.assertIn("a.py:1", L.errors[0])
+
     def test_real_tree_is_clean(self):
         L.REPO = self._repo
         self.assertEqual(L.main([]), 0, L.errors)

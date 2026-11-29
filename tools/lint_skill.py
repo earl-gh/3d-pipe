@@ -20,6 +20,7 @@ Checks what prose cannot enforce:
   scripts        every script compiles and has a Usage docstring
   code bans      tools/kalyeah_code_lint.py passes on the hub scripts and on every
                  C#, HLSL and Python sample in the references (agents copy them)
+  spec constants script constants that mirror the spec are read from it, never literals
   file size      no script or tool crosses 1,000 lines; files already over are
                  frozen at their size and may only shrink
   spec           invariants inside kalyeah_spec.json hold (LOD caps shrink, copies
@@ -41,7 +42,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 DEFAULT_ROOT = REPO / ".agents" / "skills"
 HUB = "kalyeah-3d-pipeline"
-HUB_BUDGET_BYTES = 10_000
+HUB_BUDGET_BYTES = 11_000  # raised from 10,000 for the agent/person split; see commit
 AREA_BUDGET_BYTES = 6_000
 DESCRIPTION_MAX = 1024
 
@@ -126,6 +127,12 @@ def check_family(root, skills):
     for name in skills:
         if name != HUB and name not in hub_text:
             err(f"{HUB}/SKILL.md never routes to area skill {name}")
+    agents_md = REPO / "AGENTS.md"
+    if agents_md.exists():
+        listed = agents_md.read_text(encoding="utf-8")
+        for name in skills:
+            if name != HUB and f"`{name}`" not in listed:
+                err(f"AGENTS.md does not list skill {name}")
     for name in set(re.findall(r"`(kalyeah-[a-z0-9-]+)`", "\n".join(skills.values()))):
         if name not in skills:
             err(f"a SKILL.md names skill {name}, but {root.name}/{name}/SKILL.md does not exist")
@@ -228,6 +235,28 @@ OVERSIZE_BASELINE = {
 }
 
 
+# Script constants that hold spec values. They must be read from kalyeah_spec.json,
+# never written as literals, or a spec change silently does nothing.
+SPEC_OWNED_CONSTANTS = {
+    "MIN_CEILING_HEIGHT_M", "MAX_VISTA_DRAW_CALLS", "ARCHETYPE_HEIGHTS_M",
+    "CANONICAL_ARCHETYPES", "TRIM_SHEET_V_BANDS_2048",
+}
+
+
+def check_spec_owned_constants(hub_dir):
+    import ast
+    for path in sorted((hub_dir / "scripts").glob("*.py")):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if not (isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id in SPEC_OWNED_CONSTANTS for t in node.targets)):
+                continue
+            literal = [c for c in ast.walk(node.value) if isinstance(c, ast.Constant) and isinstance(c.value, (int, float))
+                       and not isinstance(c.value, bool)]
+            if literal:
+                name = next(t.id for t in node.targets if isinstance(t, ast.Name))
+                err(f"{path.relative_to(REPO)}:{node.lineno}: {name} is a spec value written as a literal. "
+                    f"Read it from resources/kalyeah_spec.json.")
+
+
 def check_file_sizes(hub_dir):
     for path in sorted(list((hub_dir / "scripts").glob("*.py")) + list((REPO / "tools").glob("*.py"))):
         lines = len(path.read_text(encoding="utf-8").splitlines())
@@ -294,6 +323,8 @@ def check_spec_invariants(spec):
     need(spec["tps_camera_rig"]["aim_lane_clear_zone_m"]["max_intrusion_pct"]
          == spec["visual_qa_6cam"]["visual_diff_thresholds"]["max_aim_lane_intrusion_pct"],
          "tps_camera_rig and visual_qa_6cam disagree on the aim-lane intrusion cap")
+    need(spec["level_metrics"]["min_ceiling_height_m"] == spec["non_character_budgets"]["min_ceiling_height_3p_m"],
+         "level_metrics and non_character_budgets disagree on the minimum ceiling height")
     need(spec["tps_camera_rig"]["aim_lane_clear_zone_m"]["x_range"] == hb["aim_lane_clearance_m"]["x_range"],
          "tps_camera_rig and hero_budgets disagree on the aim-lane X range")
 
@@ -404,6 +435,7 @@ def main(argv=None):
     check_scripts(hub_dir, spec)
     check_code_bans(hub_dir)
     check_file_sizes(hub_dir)
+    check_spec_owned_constants(hub_dir)
     check_spec_invariants(spec)
     check_schemas(hub_dir)
     check_drift(md_files, spec)

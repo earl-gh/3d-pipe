@@ -38,7 +38,9 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
-MAX_VISTA_DRAW_CALLS = 16
+SPEC_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "resources", "kalyeah_spec.json")
+with open(SPEC_PATH, "r", encoding="utf-8") as _f:
+    MAX_VISTA_DRAW_CALLS = int(json.load(_f)["non_character_budgets"]["vista_rings"]["ring2_plus_ring3_draw_call_cap"])
 
 
 def _srgb_to_linear(c):

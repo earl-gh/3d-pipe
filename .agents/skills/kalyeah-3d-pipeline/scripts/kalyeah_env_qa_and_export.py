@@ -39,7 +39,8 @@ from mathutils.bvhtree import BVHTree
 
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPEC_PATH = os.path.join(SKILL_DIR, "resources", "kalyeah_spec.json")
-MIN_CEILING_HEIGHT_M = 4.5
+with open(SPEC_PATH, "r", encoding="utf-8") as _f:
+    MIN_CEILING_HEIGHT_M = float(json.load(_f)["level_metrics"]["min_ceiling_height_m"])
 
 
 def _tris_2d_strict_overlap(t1, t2, eps=1e-5):

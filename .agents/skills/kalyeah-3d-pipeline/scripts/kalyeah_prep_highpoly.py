@@ -34,11 +34,10 @@ from mathutils import Euler, Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 
-ARCHETYPE_HEIGHTS_M = {
-    "kid": 1.50,
-    "agile": 1.75,
-    "heavy": 2.02,
-}
+SPEC_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "resources", "kalyeah_spec.json")
+with open(SPEC_PATH, "r", encoding="utf-8") as _f:
+    _ARCH = json.load(_f)["archetypes"]
+ARCHETYPE_HEIGHTS_M = {k: float(_ARCH[f"base_{k}"]["canonical_height_m"]) for k in ("kid", "agile", "heavy")}
 
 
 def _import_highpoly(filepath):

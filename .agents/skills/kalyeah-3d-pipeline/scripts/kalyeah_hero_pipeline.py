@@ -43,11 +43,11 @@ SPEC_PATH = os.path.join(SKILL_DIR, "resources", "kalyeah_spec.json")
 CONTRACT_SCHEMA_PATH = os.path.join(SKILL_DIR, "resources", "schemas", "asset_contract.schema.json")
 DEFAULT_BLENDER_EXE = r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
 
-CANONICAL_ARCHETYPES = {
-    "base_kid": {"height": 1.50, "range": (1.45, 1.55), "template": "assets/templates/kalyeah_base_kid.blend"},
-    "base_agile": {"height": 1.75, "range": (1.72, 1.78), "template": "assets/templates/kalyeah_base_agile.blend"},
-    "base_heavy": {"height": 2.02, "range": (1.95, 2.10), "template": "assets/templates/kalyeah_base_heavy.blend"},
-}
+with open(SPEC_PATH, "r", encoding="utf-8") as _f:
+    CANONICAL_ARCHETYPES = {
+        name: {"height": a["canonical_height_m"], "range": tuple(a["height_range_m"]), "template": a["template_blend"]}
+        for name, a in json.load(_f)["archetypes"].items()
+    }
 
 PIPELINE_STAGES = [
     "prep_highpoly",
@@ -191,6 +191,24 @@ def _blender_cmd(blender_exe, blend_file, script_name, extra_args):
     cmd.extend(["--factory-startup", "--python-exit-code", "1", "-P", _script_path(script_name), "--"])
     cmd.extend([str(a) for a in extra_args])
     return cmd
+
+
+def _missing_inputs(contract, recipe, recipe_path):
+    """External files the run needs that a human provides: template, sculpt and ortho references."""
+    hs = contract.get("hero_spec", {})
+    hp = recipe.get("highpoly_prep", {})
+    arch = recipe.get("archetype") or hs.get("archetype", "base_agile")
+    wanted = [recipe.get("archetype_template") or hs.get("archetype_template_blend") or CANONICAL_ARCHETYPES[arch]["template"],
+              hp.get("raw_source_mesh") or recipe.get("highpoly_bare_body_source", "")]
+    wanted += [hp[k] for k in sorted(hp) if k.startswith("ortho_reference_")]
+    ws_root = os.path.dirname(os.path.dirname(os.path.dirname(SKILL_DIR)))
+    base = os.path.dirname(os.path.abspath(recipe_path))
+    missing = []
+    for rel in filter(None, wanted):
+        cands = [rel] if os.path.isabs(rel) else [os.path.join(ws_root, rel), os.path.join(base, rel)]
+        if not any(os.path.exists(c) for c in cands):
+            missing.append(rel)
+    return missing
 
 
 def build_execution_plan(contract, recipe, contract_path, recipe_path, work_dir, blender_exe):
@@ -559,6 +577,7 @@ def run(
 
     checkpoints_wired = [s["checkpoint"] for s in active_plan if s["checkpoint"]]
     missing_scripts = sorted({s["script"] for s in active_plan if not s["script_exists"]})
+    missing_inputs = _missing_inputs(contract, recipe, recipe_path or contract_path)
 
     summary = {
         "schema_version": "4.0.0",
@@ -573,9 +592,11 @@ def run(
         "validation": validation,
         "checkpoints_wired": checkpoints_wired,
         "missing_scripts": missing_scripts,
+        "missing_inputs": missing_inputs,
         "stage_count": len(active_plan),
         "stages": active_plan,
         "ok": bool(validation["valid"]),
+        "ready_to_run": bool(validation["valid"]) and not missing_scripts and not missing_inputs,
     }
 
     if dry_run:
@@ -593,6 +614,11 @@ def run(
     if missing_scripts:
         summary["ok"] = False
         summary["error"] = f"Cannot execute: missing required scripts: {missing_scripts}"
+        return summary
+
+    if missing_inputs:
+        summary["ok"] = False
+        summary["error"] = f"Cannot execute: missing input files (hand-made sculpt, ortho refs or template): {missing_inputs}"
         return summary
 
     os.makedirs(os.path.abspath(work_dir), exist_ok=True)
