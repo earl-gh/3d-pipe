@@ -1,6 +1,6 @@
 # Phase 0 — Mandatory Principal Tech-Art Grill Protocol (v4.0.0 — Banks A–D, 10–20 Precision Questions)
 
-> **Iron Law of 100% Accuracy:** **NEVER** call `generate_3d`, write Blender modeling scripts, or push a single vertex after receiving a reference image until **Phase 0** (`<asset>_contract.json` validated against [`resources/schemas/asset_contract.schema.json`](../resources/schemas/asset_contract.schema.json)) AND **Gate 1.5** (approved 4-view neutral `35°` A-pose orthographic turnaround in [`concept_to_3d_accuracy_bridge.md`](./concept_to_3d_accuracy_bridge.md)) are complete!
+> **Iron Law of 100% Accuracy:** **NEVER** run an image-to-3D generator, write Blender modeling scripts, or push a single vertex after receiving a reference image until **Phase 0** (`<asset>_contract.json` validated against [`resources/schemas/asset_contract.schema.json`](../resources/schemas/asset_contract.schema.json)) AND **Gate 1.5** (approved 4-view neutral `35°` A-pose orthographic turnaround in [`concept_to_3d_accuracy_bridge.md`](./concept_to_3d_accuracy_bridge.md)) are complete!
 >
 > A 2D reference image hides 50% of the 3D asset (the unseen 3P back, depth thickness, interior layers under masks/clothes, hitbox overhang fairness, deformation extremes, skin-swap cut-seams, audio surface tags, CVD team conflicts, and mobile LOD compromises). Guessing those silently causes **10×–100× double work**.
 
@@ -9,7 +9,7 @@
 ## How to Run Phase 0 Properly (3 Strict Steps)
 
 ### Step 0.1 — Visual Reference Forensics FIRST (Zero Dumb Questions)
-Inspect every attached reference image via `read_file` BEFORE asking anything. Output a crisp **5-line Reference Pre-Audit** stating:
+Open every attached reference image with your file-read tool BEFORE asking anything. Output a crisp **5-line Reference Pre-Audit** stating:
 1. **What IS clearly visible** (primary silhouette, outfit/module layers, color palette, visible props/weapons, facial/material cues).
 2. **What is AMBIGUOUS or HIDDEN** (unseen 3P back/side/underside, fused-gear overlap traps, right-shoulder aim-lane blockers, hitbox overhang risks, CVD team-palette clashes, uncertain rigid-vs-soft finishes).
 
@@ -24,7 +24,7 @@ Inspect every attached reference image via `read_file` BEFORE asking anything. O
 
 ### Domain 1: Archetype Scale, Hitbox Fairness & Unseen 3P Geometry
 1. **Canonical Archetype & Grounding (`Z = 0.000 m`):** Lock archetype template — **`base_kid`** (`1.50 m`, `1.45–1.55 m`, `5.5–6.0` heads, `kalyeah_base_kid.blend`), **`base_agile`** (`1.75 m`, `1.72–1.78 m`, `7.0–7.5` heads, `kalyeah_base_agile.blend`), or **`base_heavy`** (`2.02 m`, `1.95–2.10 m`, `7.5–8.0` heads, `kalyeah_base_heavy.blend`) — plus footwear sole thickness.
-2. **Hitbox / Hurtbox & Overhang Fairness Limit:** Confirm standard `CharacterController` & Crit/Body capsule bounds (`base_kid` `R=0.28 m`, `base_agile` `R=0.32 m`, `base_heavy` `R=0.42 m`) and strict max silhouette overhang for hats, collars, pauldrons, or capes (`<= 12%` torso width / `<= 0.12 m` above crown) so non-hittable cosmetics never mislead enemy aim!
+2. **Hitbox / Hurtbox & Overhang Fairness Limit:** Confirm standard `CharacterController` & Crit/Body capsule bounds (body hurtbox `base_kid` `R=0.28 m`, `base_agile` `R=0.32 m`, `base_heavy` `R=0.44 m`; source of truth: `kalyeah_spec.json` `archetypes.*.body_hurtbox_capsule`) and strict max silhouette overhang for hats, collars, pauldrons, or capes (`<= 12%` torso width / `<= 0.12 m` above crown) so non-hittable cosmetics never mislead enemy aim!
 3. **Unseen Back & Underside Design (*Marvel Rivals* 95% Camera):** Specify unseen rear details visible at `2.45 m`: back-hair parting/layering, collar/hood closures, cape/coat hem curve, back weapon holster, and inner garment lining.
 4. **Right-Shoulder Aim-Lane Clearance:** `[Flag any collar/cape/pauldron/hair crossing X = +0.18..+0.35 m, Z = 74–94% H]`. Taper/flatten the right side (`<= 5%` reticle intrusion), shift bulk asymmetrically to the left shoulder, or preserve full bulk with a documented 3P camera offset?
 5. **2D Perspective Quirks vs. 3D Canonical Form & Top 3 Likeness Anchors:** Separate intentional hero DNA from 2D foreshortening artifacts (for Gate 1.5 de-distortion), and lock the **3 non-negotiable likeness anchors** that must hit `100%` fidelity (e.g., brow slant, silhouette collar, signature emblem).

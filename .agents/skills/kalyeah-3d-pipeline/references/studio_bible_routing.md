@@ -10,7 +10,7 @@ All skill reference paths are relative to `.agents/skills/kalyeah-3d-pipeline/re
 
 | # | Domain / Engineering Need | Exact Reference File |
 | :-: | :--- | :--- |
-| **0** | **Kalyeah v4.0 Master Executive Playbook** (end-to-end 6-stage summary, 21 scripts, 11 URP shaders, locked budgets) | [`research/aaa-3d-game-pipeline-bible/KALYEAH_BLENDER_UNITY_AGENT_PLAYBOOK.md`](../../../research/aaa-3d-game-pipeline-bible/KALYEAH_BLENDER_UNITY_AGENT_PLAYBOOK.md) |
+| **0** | **Kalyeah v4.0 Master Executive Playbook** (end-to-end 6-stage summary, 21 scripts, 11 URP shaders, locked budgets) | [`research/aaa-3d-game-pipeline-bible/KALYEAH_BLENDER_UNITY_AGENT_PLAYBOOK.md`](../../../../research/aaa-3d-game-pipeline-bible/KALYEAH_BLENDER_UNITY_AGENT_PLAYBOOK.md) |
 | **1** | **Phase 0 Principal Tech-Art Grill** (Banks A–D: Heroes, Weapons, Arenas/Vistas, Constructs + `asset_contract.schema.json`) | [`grill_interview_protocol.md`](./grill_interview_protocol.md) |
 | **2** | **Gate 1.5 Concept-to-3D Accuracy Bridge** (3/4 splash → 4-view `35°` A-pose orthos, Image-to-3D salvage, IoU/Hausdorff lock) | [`concept_to_3d_accuracy_bridge.md`](./concept_to_3d_accuracy_bridge.md) |
 | **3** | **Hero Archetypes, Hitboxes & 62-Bone Skeleton** (`base_kid/agile/heavy`, Crit/Body capsules, overhang caps, landmarks, rolls) | [`hero_archetypes_and_hitboxes.md`](./hero_archetypes_and_hitboxes.md) |

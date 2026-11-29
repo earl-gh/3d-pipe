@@ -79,11 +79,11 @@ When translating a perspective splash art image into orthographic measurements, 
 
 Always cross-check de-distorted orthographic ratios against the locked v4.0.0 Kalyeah archetype templates (full hitbox and landmark specs live in [`hero_archetypes_and_hitboxes.md`](./hero_archetypes_and_hitboxes.md)):
 
-| Canonical Archetype | Template File (`assets/templates/`) | Target Height (`Z`) | Head Ratio | Shoulder Width (`X`) | Standing Hitbox Capsule (`R × H`) |
+| Canonical Archetype | Template File (`assets/templates/`) | Target Height (`Z`) | Head Ratio | Shoulder Width (`X`) | Standing `CharacterController` (`R × H`, `archetypes.*.character_controller`) |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| **Small (`base_kid`)** | `kalyeah_base_kid.blend` | **`1.50 m`** (`1.45–1.55 m`) | `5.5–6.0` heads | `0.36–0.42 m` | `R = 0.28 m`, `H = 1.50 m` |
-| **Medium (`base_agile`)** | `kalyeah_base_agile.blend` | **`1.75 m`** (`1.72–1.78 m`) | `7.0–7.5` heads | `0.44–0.50 m` | `R = 0.32 m`, `H = 1.75 m` |
-| **Large (`base_heavy`)** | `kalyeah_base_heavy.blend` | **`2.02 m`** (`1.95–2.10 m`) | `7.5–8.0` heads | `0.58–0.68 m` | `R = 0.42 m`, `H = 2.02 m` |
+| **Small (`base_kid`)** | `kalyeah_base_kid.blend` | **`1.50 m`** (`1.45–1.55 m`) | `5.5–6.0` heads | `0.34–0.40 m` | `R = 0.30 m`, `H = 1.50 m` |
+| **Medium (`base_agile`)** | `kalyeah_base_agile.blend` | **`1.75 m`** (`1.72–1.78 m`) | `7.0–7.5` heads | `0.42–0.48 m` | `R = 0.34 m`, `H = 1.75 m` |
+| **Large (`base_heavy`)** | `kalyeah_base_heavy.blend` | **`2.02 m`** (`1.95–2.10 m`) | `7.5–8.0` heads | `0.56–0.68 m` | `R = 0.44 m`, `H = 2.02 m` |
 
 ---
 
