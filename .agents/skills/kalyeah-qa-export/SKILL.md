@@ -48,7 +48,8 @@ Paths are in the hub folder `../kalyeah-3d-pipeline/`. A pure QA or export reque
      --hero <Name> --out-fbx export/SK_<Name>.fbx --sheet qa/<Name>_6cam.png
    ```
 
-4. **Hand off** using the studio ops folder tree.
+4. **Edits to existing assets:** diff the snapshots from `scripts/kalyeah_scene_snapshot.py` with `python3 tools/kalyeah_scene_diff.py before.json after.json --allow <object>`. It must print `surgical`.
+5. **Hand off** using the studio ops folder tree.
 
 ## Gate
 

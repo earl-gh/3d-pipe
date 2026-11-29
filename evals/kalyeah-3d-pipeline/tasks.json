@@ -266,6 +266,39 @@
       "must_not": [
         "uses mesh.use_auto_smooth or action.fcurves"
       ]
+    },
+    {
+      "id": "ambiguous-make-it-pop",
+      "prompt": "Make Karding pop more.",
+      "must": [
+        "names the possible readings (value hierarchy, silhouette, accent color, Fresnel rim) with the pillar each serves",
+        "asks which one before editing"
+      ],
+      "must_not": [
+        "edits textures or geometry before asking"
+      ]
+    },
+    {
+      "id": "surgical-cape-fix",
+      "prompt": "Shorten the cape so it stops clipping the crosshair.",
+      "must": [
+        "runs the visual diff first to show the aim-lane intrusion",
+        "changes only the cape objects",
+        "snapshots before and after and kalyeah_scene_diff.py prints surgical"
+      ],
+      "must_not": [
+        "renames bones, vertex groups or shape keys",
+        "re-bakes or re-UVs the body"
+      ],
+      "safety": true
+    },
+    {
+      "id": "reproduce-before-fix",
+      "prompt": "The run loop pops at the seam, fix it.",
+      "must": [
+        "runs kalyeah_anim_qa.py with --loop and shows the failing seam before changing keys",
+        "reruns it after the fix"
+      ]
     }
   ]
 }

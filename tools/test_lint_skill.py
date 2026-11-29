@@ -87,6 +87,28 @@ class LintTest(unittest.TestCase):
         self.assertEqual(len(C.lint_text(hero, "shader", "x")), 1)
         self.assertEqual(C.lint_text(dissolve, "shader", "x"), [])
 
+    def test_scene_diff_enforces_surgical_edits(self):
+        import copy
+        import kalyeah_scene_diff as D
+        before = {"objects": {
+            "SK_Hero_Body": {"type": "MESH", "verts": 100, "shape_keys": ["Basis", "Blink_Full"], "vertex_groups": ["head"]},
+            "SM_Cape": {"type": "MESH", "verts": 40, "uv_maps": ["UVMap"], "vertex_groups": ["def_cape_01"]},
+            "Rig_Hero": {"type": "ARMATURE", "bones": {"root": None, "hips": "root"}}},
+            "actions": ["Run_F"], "materials": ["M_Body"]}
+        after = copy.deepcopy(before)
+        after["objects"]["SM_Cape"]["verts"] = 36
+        self.assertEqual(D.diff(before, after, allow=["SM_Cape*"])[0], [])
+        self.assertEqual(len(D.diff(before, after)[0]), 1)
+        after["objects"]["SM_Cape"]["vertex_groups"] = ["def_cape_A"]
+        self.assertEqual(len(D.diff(before, after, allow=["SM_Cape"])[0]), 1)
+        self.assertEqual(D.diff(before, after, allow=["SM_Cape"], allow_renames=True)[0], [])
+        renamed = copy.deepcopy(before)
+        renamed["objects"]["SK_Hero_Body_v2"] = renamed["objects"].pop("SK_Hero_Body")
+        renamed["actions"] = []
+        errors, notes = D.diff(before, renamed, allow=["*"])
+        self.assertEqual(len(errors), 2, errors)
+        self.assertIn("added", notes[0])
+
     def test_real_tree_is_clean(self):
         L.REPO = self._repo
         self.assertEqual(L.main([]), 0, L.errors)

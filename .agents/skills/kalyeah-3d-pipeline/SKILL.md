@@ -14,11 +14,9 @@ description: >-
 
 # Kalyeah 3D Pipeline: router
 
-Put the agent on the right path: pick the area skill, call it, follow it. Every number lives in `resources/kalyeah_spec.json`.
+Pick the area skill, call it, follow it. Every number lives in `resources/kalyeah_spec.json`.
 
-## Calling an area skill
-
-Area skills are sibling folders, `../kalyeah-<area>/SKILL.md`. If your agent invokes skills by name, invoke `kalyeah-<area>`. Otherwise read that file and follow it.
+Area skills are sibling folders, `../kalyeah-<area>/SKILL.md`. Invoke them by name if your agent can; otherwise read the file and follow it.
 
 ## Pick the path
 
@@ -97,12 +95,25 @@ Take the first option that fully meets the contract:
 - **The spec wins** over memory and prose.
 - **Never loosen** a threshold, budget or schema to make a gate pass.
 - **Never hand-overwrite** `assets/templates/*.blend`. Rebuild them with `scripts/kalyeah_template_rig_builder.py`, or confirm first.
-- **Banned code is checked, not just listed.** From the repo root, run `python3 tools/kalyeah_code_lint.py <files>` on every Blender script, C# file or shader you write. Fix every hit at its root cause; each message names the fix. `--list` prints the rules: the spec's `dcc.forbidden_apis`, `MaterialPropertyBlock`, `clip()` in living-hero shaders, DBuffer decals, depth texture, `UsePass` ShadowCaster, and calls to tools that Kalyeah bans (no image-to-3D).
+- **Banned code is checked, not just listed.** From the repo root, run `python3 tools/kalyeah_code_lint.py <files>` on every Blender script, C# file or shader you write. Fix every hit at its root cause; each message names the fix. `--list` prints the rules.
 - **No excuses in prose.**
   - Never write a comment, note or doc line explaining why a rule does not apply here.
   - A real exception is a contract field that the schema validates. Anything else is a failed gate, reported as failed.
-- **Copy only clean patterns.** Agents copy whatever looks established, so the templates, examples and reference code must stay correct. If one is wrong, fix it at the source first, then copy it.
+- **Copy only clean patterns.** Agents copy whatever looks established. If a template, example or reference sample is wrong, fix it at the source first.
 - **Fix the single-asset loop before automating.** Get one asset through every gate before batch or manifest runs. Never use `--continue-on-error` to push past a failing gate.
+
+## Changing an existing asset
+
+1. **Say what you will touch first.**
+   - List the objects, materials, bones and outputs the change affects.
+   - If the request has more than one reading ("make it pop", "optimize the map"), name each reading and the pillar it serves, then ask. Do not pick one silently.
+2. **Reproduce first.**
+   - Run the gate that shows the failure (for example, aim-lane intrusion), fix, then rerun that gate.
+   - Plan multi-step work as `step → verify: <command>`.
+3. **Stay surgical.**
+   - Never rename an existing object, bone, socket, material slot, UV map or shape key. Prefabs, clips and skins bind by name.
+   - Do not re-bake, re-UV or re-rig parts nobody asked about. Mention unrelated problems instead of fixing them.
+   - Prove it: snapshot before and after with `scripts/kalyeah_scene_snapshot.py`, then `python3 tools/kalyeah_scene_diff.py before.json after.json --allow <object>` must print `surgical`.
 
 ## When the user corrects you
 
@@ -117,29 +128,22 @@ Take the first fix that works, highest first:
 
 ## Gates and the done report
 
-Every area skill has a gate of one type:
+Every area skill has a gate of one of four types:
 
 - **Pre-flight:** blocks entry until its input exists.
-- **Revision:** fix and recheck, at most 3 rounds. Escalate sooner if a round does not reduce the failures.
-- **Escalation:** show the failing metric with its report JSON or PNG, then wait.
-- **Abort:** when Blender, Unity or an input is missing. Say so, and mark those gates `not run`.
+- **Revision:** fix and recheck, at most 3 rounds, or fewer if a round does not reduce the failures.
+- **Escalation:** show the failing metric and its JSON or PNG, then wait.
+- **Abort:** Blender, Unity or an input is missing. Say so, and mark the gates that need it `not run`.
 
 End every task by listing each gate as `pass`, `fail` or `not run`, with its command and key output. Give the path of each artifact the user should look at: truth sheets, diff PNGs, report JSON. Artifacts, not descriptions, are what gets reviewed. Then add one or two lines: what you did not check, and any risk the user must know.
 
 ## Shared files in this folder
 
-| Path | Holds |
-| :--- | :--- |
-| `resources/kalyeah_spec.json` | Every budget, threshold, palette and naming rule |
-| `resources/schemas/asset_contract.schema.json` | Contract schema (plus `archetype_template`, `bake_zones`) |
-| `references/engineering_invariants.md` | Full text of the hard invariants |
-| `references/script_catalog.md` | Every script and what it does |
-| `references/studio_bible_routing.md` | Edge cases across the AAA research bible |
-| `scripts/` | Blender scripts. Run `python3 scripts/<script>.py` outside Blender to print its usage |
-| `examples/` | Example contract, recipes and animation manifest |
-
-Run a script headless: `blender -b in.blend --factory-startup --python-exit-code 1 -P scripts/<script>.py -- <args>`. Validate a contract from the repo root: `python3 tools/validate_contract.py <asset>_contract.json`.
+- `resources/`: `kalyeah_spec.json` (every number) and `schemas/` (`asset_contract.schema.json`, `archetype_template`, `bake_zones`).
+- `references/`: the detail, including `references/engineering_invariants.md`, `references/script_catalog.md` and `references/studio_bible_routing.md` (the research bible).
+- `scripts/`: Blender scripts, run as `blender -b <file> -P scripts/<script>.py -- <args>`. Plain `python3 scripts/<script>.py` prints its usage.
+- `examples/`: example contract, recipes and animation manifest.
 
 ## Maintaining the skill family
 
-Run `python3 tools/lint_skill.py` and `python3 -m unittest tools/test_lint_skill.py` from the repo root after any edit. Put a new number in the spec, not in prose. A new ban goes in `tools/kalyeah_code_lint.py` with a test, not only in a SKILL.md. Behavior tasks live in `evals/kalyeah-3d-pipeline/tasks.json`.
+After any edit, run `python3 tools/lint_skill.py` and `python3 -m unittest tools/test_lint_skill.py` from the repo root. New numbers go in the spec. New bans go in `tools/kalyeah_code_lint.py` with a test. Behavior tasks: `evals/kalyeah-3d-pipeline/tasks.json`.

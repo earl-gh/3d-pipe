@@ -152,3 +152,18 @@ The rest of the talk adds:
 | Fix the inner loop before automating | Router rule: get one asset through every gate before batch runs. Never use `--continue-on-error` to push past a failing gate. |
 
 Tests: 9 linter and code-lint tests. Evals: 24 tasks (6 safety).
+
+## v4.5: Karpathy guidelines
+
+Source: [forrestchang/andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills), a 2.4 KB `CLAUDE.md` built from Andrej Karpathy's observations on LLM coding mistakes. It has four principles, each bolded as one line, and a separate `EXAMPLES.md` with Bad/Good pairs. Its stated success signal: "fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes."
+
+| Principle | Kalyeah before | Applied |
+| :--- | :--- | :--- |
+| Think before coding: state assumptions, present interpretations, ask | The contract interview covered new assets only | Router "Changing an existing asset" step 1: list what you will touch; for ambiguous requests ("make it pop"), name each reading and the pillar it serves, then ask |
+| Simplicity first | The smallest-asset ladder | No change |
+| Surgical changes: every changed line traces to the request | Nothing | Step 3: never rename objects, bones, sockets, slots, UV maps or shape keys, and don't re-bake or re-UV unrequested parts. Backed by a check, following the poteto talk: `scripts/kalyeah_scene_snapshot.py` (Blender) plus `tools/kalyeah_scene_diff.py` (plain Python, tested), which fails on any change outside `--allow` and any removed or renamed name |
+| Goal-driven: turn the task into a verifiable goal, reproduce first | Typed gates per skill | Step 2: run the gate that shows the failure, fix, rerun it; plan as `step → verify: <command>` |
+
+The router stays inside its 10 KB budget: duplicated wording was cut to make room. Evals: 27 tasks (7 safety).
+
+Not found: "thermoneutral". Searches for it together with Claude Code, Codex, Cursor, skills, prompts and AGENTS.md returned nothing related.

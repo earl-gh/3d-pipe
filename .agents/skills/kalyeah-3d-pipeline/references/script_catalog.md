@@ -34,3 +34,7 @@ On Windows, `blender` is `"C:\Program Files\Blender Foundation\Blender 5.2\blend
 18. **[`scripts/kalyeah_vista_builder.py`](../scripts/kalyeah_vista_builder.py)** — Declarative Ring-2 non-overlapping skyline shells (`6–12` draw calls) & Ring-3 concentric mountain/horizon strips (`2–4` draw calls, `<= 16` combined) with accurate `0.55–0.85` radial depth-parallax vertex fog.
 19. **[`scripts/kalyeah_foliage_prep.py`](../scripts/kalyeah_foliage_prep.py)** — Tight leaf-card alpha audit (`< 20%` dead alpha), canopy dome custom normal transfer, and vertex-color wind baker (`R = phase`, `G = flutter`, `B = sway`, `A = canopy AO`).
 20. **[`scripts/kalyeah_env_terrain_breakable.py`](../scripts/kalyeah_env_terrain_breakable.py)** — Ground tri-vertex color (`R/G/B` puddle) & stylized water shore-foam VC bakers, manifold `_Breakable` pre-fracture debris generator (mobile prefab-swap), and `--qa-vfx` polar-UV / VC validator.
+
+### Edit safety
+
+22. **[`scripts/kalyeah_scene_snapshot.py`](../scripts/kalyeah_scene_snapshot.py)** — Writes the names and counts Unity binds to (objects, parents, material slots, modifiers, vertex groups, UV maps, shape keys, attributes, bones, actions) as JSON. Diff a before and after snapshot with `python3 tools/kalyeah_scene_diff.py` (runs without Blender) to prove an edit was surgical.

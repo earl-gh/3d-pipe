@@ -30,6 +30,7 @@ Each lives at `.agents/skills/<name>/SKILL.md`. If your agent invokes skills by 
 - New assets start with `kalyeah-contract`. No mesh work before the contract validates.
 - Every number comes from `.agents/skills/kalyeah-3d-pipeline/resources/kalyeah_spec.json`.
 - A check you could not run is reported `not run`, never `pass`.
+- When changing an existing asset: say what you will touch, reproduce the failure first, and touch nothing else (prove it with `kalyeah_scene_diff.py`).
 - When corrected, fix it in code or a check first (template, spec, `tools/kalyeah_code_lint.py`, QA gate). Edit prose only for judgment calls, and never write excuses into comments or docs.
 
 ## Commands that work without Blender
@@ -39,6 +40,7 @@ python3 tools/lint_skill.py                          # skill family structure an
 python3 -m unittest tools/test_lint_skill.py         # linter self-tests
 python3 tools/kalyeah_code_lint.py <files|folder>    # Kalyeah bans in bpy, C# and shaders you write
 python3 tools/validate_contract.py <contract>.json   # needs: pip install jsonschema
+python3 tools/kalyeah_scene_diff.py before.json after.json --allow <object>   # was an edit surgical?
 python3 .agents/skills/kalyeah-3d-pipeline/scripts/kalyeah_hero_pipeline.py \
   --contract <c>.json --recipe <r>.json --work-dir build/x --dry-run --plan-out build/x/plan.json
 ```
