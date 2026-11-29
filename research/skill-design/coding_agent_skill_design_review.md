@@ -1,0 +1,92 @@
+# How well-built coding-agent skills are made, and what Kalyeah took from them
+
+Reviewed 2026-11-29 from shallow clones of each repo's default branch. Star counts and the authors' benchmark numbers come from the projects or third-party write-ups. They are not verified here.
+
+| Project | What it is | Size of the core skill |
+| :--- | :--- | :--- |
+| [ponytail](https://github.com/DietrichGebert/ponytail) | "Lazy senior dev": the smallest complete change | 52 lines |
+| [caveman](https://github.com/JuliusBrussee/caveman) | Terse output voice; every technical fact kept | 89 lines |
+| [pstack](https://github.com/backnotprop/pstack) | Lauren Tan's (poteto) engineering skills, ported from Cursor | 122-line router plus 7–20-line principle leaves |
+| [gstack](https://github.com/garrytan/gstack) | Garry Tan's workflow skills: plan, review, QA, ship | 150–1000 lines each, generated from templates |
+| [GSD](https://github.com/gsd-build/get-shit-done) | Spec-driven meta-prompting system against context rot | Thin commands, with workflows and references behind them |
+
+## What each one does well
+
+### ponytail: a decision ladder, not a list of tips
+- One ordered ladder: does it need to exist, then reuse the repo, then the stdlib, then an installed dependency, then one line, then minimal code. The agent takes the first rung that works, so it never has to weigh ten tips against each other.
+- A "never cut" list keeps laziness safe: validation at trust boundaries, data-loss handling, security, accessibility.
+- Every reply ends with one or two lines: what was skipped or not checked, and any risk.
+- Levels (`lite`, `full`, `ultra`) change one behavior each, in a 3-row table.
+- Benchmarks live in the repo (`benchmarks/`, promptfoo configs), so the claims can be rerun.
+
+### caveman: rules with a reason, and a list of when to break them
+- A short "Why" section turns each rule into a judgment the model can extend, not a regex to obey.
+- Bad/Good pairs show each rule at work.
+- "When to break the rules" lists security warnings, irreversible actions, persisted text and questions to the user. The skill knows where it would cause harm.
+- A pre-send checklist the model runs on its own output.
+- Its benchmark `run.py` and `prompts.json` ship in the repo. Third-party testing measured smaller savings than the headline 65%, which is a reason to keep your own evals.
+
+### pstack: progressive disclosure taken to the limit
+- The router (`poteto-mode`) names each principle in one line, saying *when* it applies. The full rule lives in a 10–20-line leaf skill that loads only when needed.
+- `principle-encode-lessons-in-structure`: when you catch yourself writing the same instruction twice, make it a lint, a check or a script. The instruction is the symptom.
+- `principle-guard-the-context-window`: cap scope per phase and route bulk output away from the main thread.
+- `interrogate`: a finding survives only if a run proves it. Style opinions and hypothetical risks are dropped.
+- A Harness section maps tool names across Cursor, Claude Code, Codex and others, so one text works everywhere.
+
+### gstack: the clearest method for writing skills (`write-skill`)
+- **Levels:** put each fact on the lowest level that still reaches the agent in time. Levels run description, SKILL.md, `references/`, the tool's `--help`, then the tool's errors and tests.
+- **Edit ladder:** fix it in the tool first. Add a line only with evidence it helps. Edit the existing line rather than appending. Write a rule, not a story; the incident goes in the commit message.
+- **Diet procedure:** measure the size first, write 8–15 eval tasks *before* cutting, then compare before, after and no-skill runs. Commits carry `Skill-Size: before→after` and `Evidence:` lines.
+- Weakness: every skill carries a long shared preamble (telemetry, question tuning, plan-mode rules). That is expensive per load, and it ties the skills to gstack's own binaries.
+
+### GSD: gates and context budgets as first-class concepts
+- **Gate taxonomy:** every checkpoint is one of four types. Pre-flight blocks entry. Revision loops with an iteration cap and stall detection. Escalation asks the human. Abort stops and preserves state.
+- **Context budget:** the orchestrator stays at about 15% of context. Subagents get fresh context and read files from disk instead of having them inlined. The doc names explicit degradation tiers and warning signs, such as vagueness or skipped steps.
+- **Flags are inactive unless literally present.** This stops the model from inferring behavior from documentation.
+- Questioning is framed as "thinking partner, not interviewer": challenge vagueness, and know when to stop.
+
+## Principles common to the good ones
+
+1. **The description is a trigger.** Say what the skill is, when to use it, and when not to.
+2. **SKILL.md is small and loads every time.** It holds only what every use needs. Everything else sits behind a one-line "load when" pointer.
+3. **One source of truth per fact.** Copied numbers drift.
+4. **Encode recurring lessons in tools.** Use lints, validators and scripts with good `--help` and errors.
+5. **Typed gates with caps.** A revision loop without a cap is a bug.
+6. **An honest final report.** Say what was not run or not checked.
+7. **A short "never" list** for the dangerous areas, kept inline.
+8. **Evals in the repo, written before cuts.**
+9. **Harness-neutral wording.** Name the capability, not one agent's tool name.
+
+## How Kalyeah v4.0 measured up
+
+| Check | v4.0 state | Problem |
+| :--- | :--- | :--- |
+| Description | 600 characters of feature list | Said what it contains, not when to use it |
+| SKILL.md size | 24.6 KB, about 6k tokens per load | Script catalog and every number inline |
+| Single source of truth | Numbers copied across SKILL.md, references and README | Lint found 11 mismatches with `kalyeah_spec.json`, e.g. `base_heavy` radius 0.42 vs 0.44 |
+| Gates | Four gates, untyped | Closed-loop visual diff had no iteration cap or escalation |
+| Fast paths | Only a skip clause at the end of Phase 0 | Value lookups could trigger a 20-question grill |
+| Honest reporting | DoD lists pass criteria | No rule for gates that could not run (no Blender) |
+| Harness wording | `read_file`, `generate_3d`, PowerShell-only command | Tied to one agent and one OS |
+| Structure checks | None | Broken link to the playbook went unnoticed |
+| Evals | None | No way to show a change did not regress behavior |
+| Tone | "Zero-assumption", "100%-accuracy", heavy bold | Emphasis everywhere means emphasis nowhere |
+
+The domain content was strong. The schemas were valid, the example contract validated, all 21 scripts compiled, no script used a forbidden Blender API in code, and the orchestrator's `--dry-run` passed without Blender.
+
+## What changed (v4.1)
+
+- `SKILL.md`: 24,644 → 9,586 bytes. Trigger-style description. A path picker (lookup / utility / frozen contract / new asset). Gates typed as GSD types, with the visual-diff loop capped at 3 rounds before escalation. A five-item "Never" list. Invariants point at spec keys. One routing table. A done report with `pass` / `fail` / `not run` and a closing line on what was not checked.
+- Moved verbatim, not deleted: `references/engineering_invariants.md` and `references/script_catalog.md`.
+- `tools/lint_skill.py`: frontmatter, byte budget, routing coverage, links, script compile/`Usage`/forbidden APIs (code tokens only), schemas, example contracts, and spec-drift rules.
+- `evals/kalyeah-3d-pipeline/tasks.json`: 13 tasks (5 safety), written before the diet.
+- `.github/workflows/skill-lint.yml`: lint plus the orchestrator dry run on every push.
+- Fixed the 11 drifted numbers and the broken link.
+
+## Not done yet
+
+- **Run the evals.** No model runner was available, so the diet is `eval: not run`. Run before, after and no-skill on the 13 tasks.
+- **Split `references/unity_urp_integration.md`** (99 KB, about 25k tokens). It is the one reference too big to load casually. Split it by importer, shaders, memory and PSO.
+- **Test the Blender scripts in CI.** They import `bpy`, so CI only compiles them. A job with the `bpy` wheel or a Blender container could run `kalyeah_qa_gate.py` on the templates.
+- **Lint the other reference prose.** The drift rules cover heights, radii, shoulder widths, IoU, aim lane, bone count and ceiling. Other copied numbers in the references are still unchecked. Prefer replacing them with spec-key pointers over adding rules.
+- **Trim the repo README.** It is marketing-heavy, but it is for humans and does not load into the agent.
