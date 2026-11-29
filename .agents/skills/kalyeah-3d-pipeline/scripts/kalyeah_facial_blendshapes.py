@@ -541,12 +541,29 @@ def run(
         )
 
     if check_blink:
-        blink_res = check_progressive_blink_clearance(
-            target_ob,
-            eye_objects=eye_objects,
-            min_clearance_mm=min_clearance_mm,
-            fix_cornea_clip=fix_cornea_clip,
-        )
+        keys = target_ob.data.shape_keys.key_blocks if target_ob.data.shape_keys else {}
+        # The spec (facial_rig_contract) names blinks per side: Blink_Half_L/R, Blink_Full_L/R.
+        sides = [s for s in ("L", "R") if f"Blink_Full_{s}" in keys] if "Blink_Full" not in keys else []
+        if sides:
+            per_side = {
+                s: check_progressive_blink_clearance(
+                    target_ob,
+                    eye_objects=eye_objects,
+                    min_clearance_mm=min_clearance_mm,
+                    fix_cornea_clip=fix_cornea_clip,
+                    half_key=f"Blink_Half_{s}",
+                    full_key=f"Blink_Full_{s}",
+                )
+                for s in sides
+            }
+            blink_res = {"pass": all(r.get("pass", False) for r in per_side.values()), "per_side": per_side}
+        else:
+            blink_res = check_progressive_blink_clearance(
+                target_ob,
+                eye_objects=eye_objects,
+                min_clearance_mm=min_clearance_mm,
+                fix_cornea_clip=fix_cornea_clip,
+            )
         report["cornea_clearance"] = blink_res
         if not blink_res.get("pass", False):
             report["pass"] = False

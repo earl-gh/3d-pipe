@@ -117,7 +117,7 @@ Previous non-power-of-2 V splits (`0.55 / 0.70 / 0.85`) landed on fractional pix
 3. **45° Mitered UV Corners for Frames & Cornices:**
    - On rectangular doorways, window frames, and roof cornices, connect corner bevels with **45° diagonal miter edges**.
    - Unwrap each frame edge cleanly as a horizontal trapezoid inside **Band 2 (`V: 0.5000–0.6875`)** with its `45°` miter ends touching cleanly—turning 90° architectural profiles smoothly with zero texture shear or corner seam pops!
-   - Use [`scripts/kalyeah_uv_td_pack.py`](../scripts/kalyeah_uv_td_pack.py) (`--trim-bands`) to snap modular faces automatically onto the `128 px` grid at locked `512 px/m` texel density.
+   - Use [`scripts/kalyeah_uv_td_pack.py`](../scripts/kalyeah_uv_td_pack.py) (`--mode trim`; force a band with `--trim-band band2_metal_rails_pipes` and the other `trim_sheet_v_bands_2048` ids) to snap modular faces automatically onto the `128 px` grid at locked `512 px/m` texel density.
 
 ---
 

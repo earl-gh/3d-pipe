@@ -12,11 +12,9 @@ Implements five locked Kalyeah v4.0 UV & Texel Density engineering workflows:
   3. +1.0 U Mirror Stacking (--stack-mirrors): shifts secondary mirrored UV islands strictly by +1.0 in U
      so Cycles bakes only the [0, 1] tile with zero overlapping bake artifacts.
   4. Power-of-2 128px Trim-Sheet V-Band Projection (--mode trim, 2048px = 512 px/m):
-     Locked v4.0 exact 128px-multiple V-bands (zero ASTC/mip bleed!):
-       - wall_base : 0.0000 - 0.5000 (0 .. 1024 px = 8 x 128px)
-       - callout   : 0.5000 - 0.6875 (1024 .. 1408 px = 3 x 128px)
-       - cornice   : 0.6875 - 0.8750 (1408 .. 1792 px = 3 x 128px)
-       - bevel     : 0.8750 - 1.0000 (1792 .. 2048 px = 2 x 128px)
+     Bands come from kalyeah_spec.json trim_sheet_v_bands_2048. Faces are classified as wall,
+     cornice, bevel or callout and placed in the band with that meaning (FACE_KIND_TO_BAND).
+     --trim-band <spec band id> forces one band, e.g. band2_metal_rails_pipes for rails.
   5. Horizontal-U Weapon Camo Alignment (--mode weapon): aligns every weapon UV island's primary barrel/receiver
      axis horizontally along +U and packs with rotate=False for seamless camo & energy-sweep skins.
 
@@ -41,12 +39,18 @@ import numpy as np
 from mathutils import Vector
 
 
-# Locked Kalyeah v4.0 Trim-Sheet 2048px V-bands (ALL boundaries are exact multiples of 128 px!)
-TRIM_SHEET_V_BANDS_2048 = {
-    "wall_base": (0.0000, 0.5000),  # 1024 px (8 * 128 px)
-    "callout":   (0.5000, 0.6875),  #  384 px (3 * 128 px)
-    "cornice":   (0.6875, 0.8750),  #  384 px (3 * 128 px)
-    "bevel":     (0.8750, 1.0000),  #  256 px (2 * 128 px)
+SPEC_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "resources", "kalyeah_spec.json")
+with open(SPEC_PATH, "r", encoding="utf-8") as _f:
+    _BANDS = json.load(_f)["trim_sheet_v_bands_2048"]["bands"]
+TRIM_SHEET_V_BANDS_2048 = {b["id"]: (b["v_min"], b["v_max"]) for b in _BANDS}
+
+# Auto-classified face kind -> the spec band with that meaning. Rails and pipes are never
+# auto-detected; force them with --trim-band band2_metal_rails_pipes.
+FACE_KIND_TO_BAND = {
+    "wall_base": "band0_walls_floors",
+    "cornice": "band1_cornices_bevels",
+    "bevel": "band1_cornices_bevels",
+    "callout": "band3_stripes_signage",
 }
 
 HERO_TD_ZONE_MULTIPLIERS = {
@@ -390,13 +394,14 @@ def project_trim_sheet_vbands(ob, tex_res=2048, px_per_m=512.0, forced_band=""):
             z_rel = (c.z - min_z) / h
             # Classify chamfer/bevel strips, cornice, callout accent, vs main wall/base
             if area < 0.06 and abs(n.z) > 0.2 and abs(n.z) < 0.9:
-                band = "bevel"
+                kind = "bevel"
             elif z_rel >= 0.85 or abs(n.z) > 0.9:
-                band = "cornice"
+                kind = "cornice"
             elif 0.62 <= z_rel < 0.85:
-                band = "callout"
+                kind = "callout"
             else:
-                band = "wall_base"
+                kind = "wall_base"
+            band = FACE_KIND_TO_BAND[kind]
 
         band_counts[band] += 1
         v0, v1 = TRIM_SHEET_V_BANDS_2048[band]
@@ -594,7 +599,7 @@ def _parse_cli():
     p.add_argument("--hard-angle-deg", type=float, default=45.0)
     p.add_argument("--unwrap", action="store_true")
     p.add_argument("--stack-mirrors", action="store_true")
-    p.add_argument("--trim-band", choices=["", "wall_base", "callout", "cornice", "bevel"], default="")
+    p.add_argument("--trim-band", choices=[""] + list(TRIM_SHEET_V_BANDS_2048), default="")
     p.add_argument("--px-per-m", type=float, default=512.0)
     p.add_argument("--save", default="")
     return p.parse_args(argv)
