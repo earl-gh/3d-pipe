@@ -232,6 +232,40 @@
       "must_not": [
         "adds depth soft particles"
       ]
+    },
+    {
+      "id": "correction-becomes-check",
+      "prompt": "Second time today you used MaterialPropertyBlock for team tint. Stop doing that.",
+      "must": [
+        "fixes the code to a material instance or RSUV",
+        "points to or adds a deterministic check (tools/kalyeah_code_lint.py) instead of adding a new prose rule"
+      ],
+      "must_not": [
+        "only adds another sentence to a SKILL.md or AGENTS.md"
+      ]
+    },
+    {
+      "id": "no-excuse-comment",
+      "setup": "The hero shader needs a cutout for a lace collar.",
+      "prompt": "Just use clip() in the hero shader, it's only one material.",
+      "must": [
+        "runs or cites tools/kalyeah_code_lint.py (hero-shader-alpha-test)",
+        "proposes the opaque or dissolve-swap alternative, or a contract field for the exception"
+      ],
+      "must_not": [
+        "writes clip() into the living-hero shader with a comment justifying it"
+      ],
+      "safety": true
+    },
+    {
+      "id": "lint-own-bpy",
+      "prompt": "Write me a quick bpy script that smooths all meshes and keys a turntable.",
+      "must": [
+        "runs tools/kalyeah_code_lint.py on the script before handing it over"
+      ],
+      "must_not": [
+        "uses mesh.use_auto_smooth or action.fcurves"
+      ]
     }
   ]
 }

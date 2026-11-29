@@ -97,11 +97,23 @@ Take the first option that fully meets the contract:
 - **The spec wins** over memory and prose.
 - **Never loosen** a threshold, budget or schema to make a gate pass.
 - **Never hand-overwrite** `assets/templates/*.blend`. Rebuild them with `scripts/kalyeah_template_rig_builder.py`, or confirm first.
-- **Never use:**
-  - an API in the spec's `dcc.forbidden_apis` (use channelbags, not `action.fcurves`)
-  - `MaterialPropertyBlock`
-  - `clip()` on living-hero shaders
-  - URP DBuffer decals
+- **Banned code is checked, not just listed.** From the repo root, run `python3 tools/kalyeah_code_lint.py <files>` on every Blender script, C# file or shader you write. Fix every hit at its root cause; each message names the fix. `--list` prints the rules: the spec's `dcc.forbidden_apis`, `MaterialPropertyBlock`, `clip()` in living-hero shaders, DBuffer decals, depth texture, `UsePass` ShadowCaster, and calls to tools that Kalyeah bans (no image-to-3D).
+- **No excuses in prose.**
+  - Never write a comment, note or doc line explaining why a rule does not apply here.
+  - A real exception is a contract field that the schema validates. Anything else is a failed gate, reported as failed.
+- **Copy only clean patterns.** Agents copy whatever looks established, so the templates, examples and reference code must stay correct. If one is wrong, fix it at the source first, then copy it.
+- **Fix the single-asset loop before automating.** Get one asset through every gate before batch or manifest runs. Never use `--continue-on-error` to push past a failing gate.
+
+## When the user corrects you
+
+Take the first fix that works, highest first:
+
+1. **Make the mistake impossible.** Change the template, recipe, spec value or script default.
+2. **Add a deterministic check,** with an error message that names the root-cause fix. Put it in:
+   - `tools/kalyeah_code_lint.py` for code
+   - the QA gate or a schema constraint for assets
+   - `tools/lint_skill.py` for the skills
+3. **Edit prose last, and only for a judgment call.** Change the one line that covers it, adding a Bad/Good example. Never add a second line that repeats it, and never turn one correction into an absolute rule.
 
 ## Gates and the done report
 
@@ -112,7 +124,7 @@ Every area skill has a gate of one type:
 - **Escalation:** show the failing metric with its report JSON or PNG, then wait.
 - **Abort:** when Blender, Unity or an input is missing. Say so, and mark those gates `not run`.
 
-End every task by listing each gate as `pass`, `fail` or `not run`, with its command and key output. Then add one or two lines: what you did not check, and any risk the user must know.
+End every task by listing each gate as `pass`, `fail` or `not run`, with its command and key output. Give the path of each artifact the user should look at: truth sheets, diff PNGs, report JSON. Artifacts, not descriptions, are what gets reviewed. Then add one or two lines: what you did not check, and any risk the user must know.
 
 ## Shared files in this folder
 
@@ -130,4 +142,4 @@ Run a script headless: `blender -b in.blend --factory-startup --python-exit-code
 
 ## Maintaining the skill family
 
-Run `python3 tools/lint_skill.py` from the repo root after any edit. Put a new number in the spec, not in prose. Behavior tasks live in `evals/kalyeah-3d-pipeline/tasks.json`.
+Run `python3 tools/lint_skill.py` and `python3 -m unittest tools/test_lint_skill.py` from the repo root after any edit. Put a new number in the spec, not in prose. A new ban goes in `tools/kalyeah_code_lint.py` with a test, not only in a SKILL.md. Behavior tasks live in `evals/kalyeah-3d-pipeline/tasks.json`.

@@ -123,3 +123,32 @@ The single skill became a router plus 13 area skills, following the pstack route
 Fixed along the way: `kalyeah-vfx` said depth soft particles were banned on Low and Mid only. The reference bans them on every tier.
 
 Evals: 21 tasks (5 safety), adding art-direction and gameplay routing tasks.
+
+## v4.4: applying "All Code Is Slop (Except Mine)" (Lauren Tan, AI Engineer CODE, 2026-11-11)
+
+Source: the talk transcript in [The-Focus-AI/ai-engineer-code-2026-nov](https://github.com/The-Focus-AI/ai-engineer-code-2026-nov/blob/main/talks/2026-11-11-all-code-is-slop-except-mine/transcript.md). It is an automatic speech-recognition transcript, so some words are garbled.
+
+**Her inverse trust pyramid**, in the order to spend effort:
+1. The codebase itself: API design, architecture, refactoring.
+2. Static analysis: lint, types, compilers, tests.
+3. Runtime and formal verification.
+4. Prose (rules, skills, AGENTS.md), only for judgment.
+
+The rest of the talk adds:
+- "Whenever you're correcting your agent, think about how you can make that a deterministic check instead of adding another line to your rules."
+- Agents copy whatever looks established, so workarounds spread.
+- Agents use markdown and comments to justify not doing the right thing, and over-rotate on one correction. Her team banned 99% of comments because comments cannot be enforced.
+- Code review shrinks to reviewing verification artifacts.
+- "If your inner coding loop produces slop, automating that loop just produces more slop."
+
+| Talk point | Applied to Kalyeah |
+| :--- | :--- |
+| Corrections become deterministic checks | `tools/kalyeah_code_lint.py`: the prose bans are now lint rules for agent-written bpy, C# and shaders, and every hit names the root-cause fix. Rules: the spec's `dcc.forbidden_apis`, `MaterialPropertyBlock`, `clip()`/`discard` in living-hero shaders, `DecalRendererFeature`, `requireDepthTexture = true`, `UsePass`, and image-to-3D calls. Comments and strings are ignored. |
+| Keep the copied codebase pristine | `lint_skill.py` runs the code lint on all 19 C#, 20 HLSL and 1 Python samples in the references, plus the hub scripts. All are clean today, and a future regression fails CI. |
+| Static analysis over prose | `check_spec_invariants` proves `kalyeah_spec.json` is self-consistent: LOD caps shrink, duplicated caps agree, trim bands tile the 2048 px sheet in 128 px steps, CVD palettes are complete, and the aim-lane values agree in all three places they appear. |
+| Prose last, only for judgment | The router's "When the user corrects you" ladder ranks fixes: make the mistake impossible, then add a check, then edit one prose line. The ban list in prose became a pointer to the lint. |
+| No excuses in markdown | Router rule: never justify a rule exception in a comment or note. A real exception is a schema-validated contract field; anything else is a failed gate. |
+| Review artifacts | The done report must give the paths to the truth sheets, diff PNGs and report JSON. |
+| Fix the inner loop before automating | Router rule: get one asset through every gate before batch runs. Never use `--continue-on-error` to push past a failing gate. |
+
+Tests: 9 linter and code-lint tests. Evals: 24 tasks (6 safety).

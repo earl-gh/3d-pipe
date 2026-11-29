@@ -17,7 +17,7 @@ Paths are in the hub folder `../kalyeah-3d-pipeline/`. This skill needs a rigged
 
 - **Retarget first; never hand-key acrobatics in raw Python.** The script handles the T to 35° A-pose delta, swing-twist and fingers.
 - **Channelbags only.**
-  - Rule: never touch `action.fcurves`.
+  - Rule: never touch `action.fcurves`. `tools/kalyeah_code_lint.py` fails any script that does.
   - Why: Blender 5.x removed it.
 - **Generic rig at runtime.** Humanoid is used only offline, for retargeting.
 - **Smear arcs, not motion blur.**

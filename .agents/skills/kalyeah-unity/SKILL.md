@@ -54,7 +54,8 @@ The index of the split Unity reference: `references/unity_urp_integration.md`. S
 
 ## Gate
 
-Pre-flight for merge: the headless `KalyeahCIValidator.cs` passes (`-batchmode -nographics -quit -executeMethod`). Without Unity, report it `not run`.
+- Static check: from the repo root, `python3 tools/kalyeah_code_lint.py <Unity Assets folder>` reports 0 problems for every C# file and shader you wrote or changed. It runs without Unity.
+- Pre-flight for merge: the headless `KalyeahCIValidator.cs` passes (`-batchmode -nographics -quit -executeMethod`). Without Unity, report it `not run`.
 
 ## Hand off
 
