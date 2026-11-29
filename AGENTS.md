@@ -1,0 +1,47 @@
+# Agent guide: Kalyeah 3D pipeline
+
+This repo is a skill family that guides an AI coding agent through Kalyeah's 3D asset pipeline: Blender 5.2.2 LTS to Unity URP flagship mobile.
+
+## Start here
+
+For any Kalyeah 3D task, read `.agents/skills/kalyeah-3d-pipeline/SKILL.md` first. It is the router. It tells you which area skill to call and in what order:
+
+| Skill | Area |
+| :--- | :--- |
+| `kalyeah-contract` | Phase 0 interview and `<asset>_contract.json` |
+| `kalyeah-concept-to-ortho` | Concept to ortho turnaround, hand-sculpt intake |
+| `kalyeah-hero` | Hero wrap, rig, gear, UVs, LODs |
+| `kalyeah-face-hair` | Faces, eyes, visemes, hair, cloth |
+| `kalyeah-texturing` | Bakes, `_MAESMap`, VALORANT look |
+| `kalyeah-animation` | Retarget, ROM, clip QA, Unity runtime animation |
+| `kalyeah-weapons` | Weapons and gadgets |
+| `kalyeah-constructs` | Drones, turrets, mechs, pets, deployables |
+| `kalyeah-environment` | Arenas, trim sheets, foliage, breakables, vistas |
+| `kalyeah-vfx` | Ability VFX meshes and particles |
+| `kalyeah-skins` | Skins, chromas, cut-seam rings |
+| `kalyeah-unity` | Unity URP import, shaders, lighting, memory |
+| `kalyeah-qa-export` | QA gates, visual diff, FBX export, CI |
+
+Each lives at `.agents/skills/<name>/SKILL.md`. If your agent invokes skills by name, invoke it. Otherwise read the file.
+
+## Hard rules
+
+- No image-to-3D generation at any stage. Model and sculpt by hand from the templates in `assets/templates/`.
+- New assets start with `kalyeah-contract`. No mesh work before the contract validates.
+- Every number comes from `.agents/skills/kalyeah-3d-pipeline/resources/kalyeah_spec.json`.
+- A check you could not run is reported `not run`, never `pass`.
+
+## Commands that work without Blender
+
+```sh
+python3 tools/lint_skill.py                          # skill family structure and drift
+python3 tools/validate_contract.py <contract>.json   # needs: pip install jsonschema
+python3 .agents/skills/kalyeah-3d-pipeline/scripts/kalyeah_hero_pipeline.py \
+  --contract <c>.json --recipe <r>.json --work-dir build/x --dry-run --plan-out build/x/plan.json
+```
+
+Every other script needs Blender 5.2.2 LTS: `blender -b <file>.blend --factory-startup --python-exit-code 1 -P <script>.py -- <args>`.
+
+## Editing the skills
+
+Run `python3 tools/lint_skill.py` before you commit. Keep each `SKILL.md` small, and put detail in the hub's `references/`. Behavior tasks are in `evals/kalyeah-3d-pipeline/tasks.json`.

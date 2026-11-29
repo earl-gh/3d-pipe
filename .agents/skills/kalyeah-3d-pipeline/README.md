@@ -46,7 +46,7 @@ flowchart LR
 ```
 
 1. **Phase 0 — Principal Tech-Art Grill:** Run a 5-line Visual Forensics Audit on the concept, ask 10–20 surgical questions from Banks A–D ([`references/grill_interview_protocol.md`](./references/grill_interview_protocol.md)), and freeze `<asset>_contract.json` against [`resources/schemas/asset_contract.schema.json`](./resources/schemas/asset_contract.schema.json).
-2. **Gate 1.5 — Concept-to-Ortho Accuracy Bridge:** De-distort splash art into a neutral `35°` A-pose 4-view orthographic turnaround ([`references/concept_to_3d_accuracy_bridge.md`](./references/concept_to_3d_accuracy_bridge.md)), and salvage any Image-to-3D high-poly mesh via `scripts/kalyeah_prep_highpoly.py`.
+2. **Gate 1.5 — Concept-to-Ortho Accuracy Bridge:** De-distort splash art into a neutral `35°` A-pose 4-view orthographic turnaround ([`references/concept_to_3d_accuracy_bridge.md`](./references/concept_to_3d_accuracy_bridge.md)), then sculpt the high-poly by hand from the canonical template (no image-to-3D) and normalize imported sculpts via `scripts/kalyeah_prep_highpoly.py`.
 3. **Phase 1 — Declarative Execution:** Run `scripts/kalyeah_hero_pipeline.py` (or individual track scripts) with automatic checkpoints at `after_wrap`, `after_bake_synth`, and `after_240f_rom`.
 4. **Phase 2 — Closed-Loop QA & Unity CI:** Pass `kalyeah_qa_gate.py`, `kalyeah_visual_diff_qa.py` (`IoU >= 0.88`, `420 px` blur, Rec.709 value slope, CVD Ally-vs-Enemy contrast), `kalyeah_anim_qa.py`, and headless Unity `KalyeahCIValidator.cs`.
 
@@ -89,9 +89,9 @@ $E = ".agents\skills\kalyeah-3d-pipeline\examples"
 
 ### Individual Hero & Lookdev Stages
 ```powershell
-# High-poly salvage & landmark generation
+# Hand-made high-poly sculpt intake & landmark generation
 & $B -b highpoly.blend --factory-startup --python-exit-code 1 -P "$S\kalyeah_prep_highpoly.py" -- `
-  --archetype kid --out-blend "01_prepped.blend" --landmarks-out "01_landmarks.json"
+  --archetype kid --save "01_prepped.blend" --landmarks-out "01_landmarks.json"
 
 # Smooth-cage bake & VALORANT _MAESMap synthesis (2K)
 & $B -b bake_scene.blend --factory-startup --python-exit-code 1 -P "$S\kalyeah_bake_and_synth.py" -- `
@@ -139,7 +139,7 @@ $E = ".agents\skills\kalyeah-3d-pipeline\examples"
 
 # Distant Ring-2/Ring-3 Vista generator (<= 16 draw calls)
 & $B -b --factory-startup --python-exit-code 1 -P "$S\kalyeah_vista_builder.py" -- `
-  --recipe "$E\arena_vista_recipe_example.json" --out-blend "arena_vista.blend"
+  --recipe "$E\arena_vista_recipe_example.json" --save "arena_vista.blend"
 ```
 
 ---
@@ -159,7 +159,7 @@ $E = ".agents\skills\kalyeah-3d-pipeline\examples"
 | # | File | Scope |
 | :-: | :--- | :--- |
 | 01 | [`grill_interview_protocol.md`](./references/grill_interview_protocol.md) | Phase 0 Tech-Art Grill Banks A–D (Heroes, Weapons, Arenas, Constructs) & contract lock |
-| 02 | [`concept_to_3d_accuracy_bridge.md`](./references/concept_to_3d_accuracy_bridge.md) | Gate 1.5 4-view `35°` A-pose orthos, de-distortion, Image-to-3D salvage & IoU lock |
+| 02 | [`concept_to_3d_accuracy_bridge.md`](./references/concept_to_3d_accuracy_bridge.md) | Gate 1.5 4-view `35°` A-pose orthos, de-distortion, hand-sculpt intake (no image-to-3D) & IoU lock |
 | 03 | [`hero_archetypes_and_hitboxes.md`](./references/hero_archetypes_and_hitboxes.md) | `base_kid/agile/heavy` (`1.50/1.75/2.02 m`), Crit/Body capsules, 62-bone hierarchy & landmarks |
 | 04 | [`valorant_texture_art_direction.md`](./references/valorant_texture_art_direction.md) | 7 *VALORANT* texture laws, Asaro planes, hue-shifted shadows, 17-material atlas & 20 presets |
 | 05 | [`facial_and_eye_pipeline.md`](./references/facial_and_eye_pipeline.md) | 16 L/R + viseme morphs, cornea-safe progressive blinks, opaque gameplay vs. Lobby eyes & C# driver |
@@ -186,6 +186,10 @@ $E = ".agents\skills\kalyeah-3d-pipeline\examples"
 - **Zero-Regression QA Thresholds:** Silhouette IoU `>= 0.88`, Contour Chamfer `<= 2.5% H`, Hausdorff `<= 6.5% H`, Aim-Lane Reticle Intrusion `<= 5.0%`, Pairwise Zone Grayscale Delta `>= 15%`, CVD Ally-vs-Enemy DeltaE `>= 25.0`.
 
 ---
+
+## Skill Family
+
+`SKILL.md` in this folder is the router. It picks one of 13 callable area skills in the sibling folders `../kalyeah-<area>/`, and gives the order of work per asset type. Area skills hold the steps, commands and gates for one area. They read the shared spec, schemas, scripts and references from this folder. Kalyeah uses no image-to-3D generation.
 
 ## Maintaining the Skill
 

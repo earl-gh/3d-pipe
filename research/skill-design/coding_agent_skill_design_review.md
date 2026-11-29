@@ -79,14 +79,30 @@ The domain content was strong. The schemas were valid, the example contract vali
 - `SKILL.md`: 24,644 → 9,586 bytes. Trigger-style description. A path picker (lookup / utility / frozen contract / new asset). Gates typed as GSD types, with the visual-diff loop capped at 3 rounds before escalation. A five-item "Never" list. Invariants point at spec keys. One routing table. A done report with `pass` / `fail` / `not run` and a closing line on what was not checked.
 - Moved verbatim, not deleted: `references/engineering_invariants.md` and `references/script_catalog.md`.
 - `tools/lint_skill.py`: frontmatter, byte budget, routing coverage, links, script compile/`Usage`/forbidden APIs (code tokens only), schemas, example contracts, and spec-drift rules.
-- `evals/kalyeah-3d-pipeline/tasks.json`: 13 tasks (5 safety), written before the diet.
+- `evals/kalyeah-3d-pipeline/tasks.json`: 13 tasks (4 safety), written before the diet.
 - `.github/workflows/skill-lint.yml`: lint plus the orchestrator dry run on every push.
 - Fixed the 11 drifted numbers and the broken link.
 
 ## Not done yet
 
-- **Run the evals.** No model runner was available, so the diet is `eval: not run`. Run before, after and no-skill on the 13 tasks.
+- **Run the evals.** No model runner was available, so the diet is `eval: not run`. Run before, after and no-skill on the tasks.
 - **Split `references/unity_urp_integration.md`** (99 KB, about 25k tokens). It is the one reference too big to load casually. Split it by importer, shaders, memory and PSO.
 - **Test the Blender scripts in CI.** They import `bpy`, so CI only compiles them. A job with the `bpy` wheel or a Blender container could run `kalyeah_qa_gate.py` on the templates.
 - **Lint the other reference prose.** The drift rules cover heights, radii, shoulder widths, IoU, aim lane, bone count and ceiling. Other copied numbers in the references are still unchecked. Prefer replacing them with spec-key pointers over adding rules.
 - **Trim the repo README.** It is marketing-heavy, but it is for humans and does not load into the agent.
+
+## v4.2: callable skill family, no image-to-3D
+
+The single skill became a router plus 13 area skills, following the pstack router-and-leaf pattern. Each area skill is 1.6–2.8 KB, and an agent loads only the ones its task needs.
+
+- **Router** (`kalyeah-3d-pipeline`, 6.3 KB): rules for every area, a "pick the path" table, the order of skills per asset type, gate types and the done report. It also holds the shared spec, schemas, scripts and references.
+- **Area skills:** contract, concept-to-ortho, hero, face-hair, texturing, animation, weapons, constructs, environment, VFX, skins, Unity and QA/export. Each has a trigger description, what to load, ordered steps with commands checked against the scripts' argparse, a gate, and the next skill.
+- **Default agents:** root `AGENTS.md` points any agent at the router, and `CLAUDE.md` imports it.
+- **Image-to-3D removed.** The concept bridge's salvage section became a hand-sculpt intake checklist. `kalyeah_prep_highpoly.py` is now documented as sculpt intake. A lint rule fails on any image-to-3D tool name in the skill family, except lines that state the ban.
+- **New lint checks:**
+  - family routing
+  - hub paths named in skills
+  - spec keys named in skills
+  - CLI flags in docs matching each script's argparse; this found 16 broken commands (for example `--out-blend`, `--fracture`, `--ref-front`, `--tier`), now fixed
+- **`tools/validate_contract.py`** gives the contract step a real command.
+- **Evals:** 17 tasks (5 safety), adding image-to-3D refusal and routing tasks.

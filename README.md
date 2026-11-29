@@ -23,7 +23,11 @@ This repository houses the complete **Kalyeah v4.0.0** executable 3D pipeline sk
 │       ├── kalyeah_base_kid.blend             # Small / Compact (1.50 m · 12,780 tris · 66 deform bones · 16 morphs)
 │       ├── kalyeah_base_agile.blend           # Medium / Agile  (1.75 m · 15,920 tris · 66 deform bones · 16 morphs)
 │       └── kalyeah_base_heavy.blend           # Large / Heavy   (2.02 m · 15,920 tris · 66 deform bones · 16 morphs)
-├── .agents/skills/kalyeah-3d-pipeline/        # Executable v4.0.0 AI + Engineer Studio Skill
+├── AGENTS.md                                  # Entry point for any AI coding agent (CLAUDE.md imports it)
+├── tools/                                     # lint_skill.py, validate_contract.py (no Blender needed)
+├── evals/kalyeah-3d-pipeline/                 # Behavior tasks for before/after skill comparisons
+├── .agents/skills/kalyeah-<area>/             # 13 callable area skills (contract, hero, weapons, environment, ...)
+├── .agents/skills/kalyeah-3d-pipeline/        # Router skill + shared spec, schemas, scripts, references
 │   ├── README.md                              # Dedicated skill operator manual & CLI cookbook
 │   ├── SKILL.md                               # Progressive-disclosure execution spine & invariants
 │   ├── resources/
@@ -34,6 +38,14 @@ This repository houses the complete **Kalyeah v4.0.0** executable 3D pipeline sk
 │   └── examples/                              # 6 declarative JSON contracts, recipes & animation manifests
 └── research/aaa-3d-game-pipeline-bible/       # 9-volume AAA research Bible (00..08) + Kalyeah v4.0 Playbook
 ```
+
+---
+
+## How Agents Use This Repo
+
+The skills guide a default AI coding agent onto the right path. The agent reads `AGENTS.md`, then the router `.agents/skills/kalyeah-3d-pipeline/SKILL.md`. The router sends it to one of 13 area skills (`kalyeah-contract`, `kalyeah-concept-to-ortho`, `kalyeah-hero`, `kalyeah-face-hair`, `kalyeah-texturing`, `kalyeah-animation`, `kalyeah-weapons`, `kalyeah-constructs`, `kalyeah-environment`, `kalyeah-vfx`, `kalyeah-skins`, `kalyeah-unity`, `kalyeah-qa-export`) in the order the asset type needs.
+
+**No image-to-3D generation is used anywhere.** Every mesh is modeled or sculpted by hand from the canonical templates, guided by approved orthographic turnarounds.
 
 ---
 
@@ -107,7 +119,7 @@ $SKILL   = ".agents\skills\kalyeah-3d-pipeline"
 ```powershell
 & $BLENDER -b --factory-startup --python-exit-code 1 `
   -P "$SCRIPTS\kalyeah_vista_builder.py" -- `
-  --recipe "$SKILL\examples\arena_vista_recipe_example.json" --out-blend "arena_vista.blend"
+  --recipe "$SKILL\examples\arena_vista_recipe_example.json" --save "arena_vista.blend"
 
 & $BLENDER -b arena_kit.blend --factory-startup --python-exit-code 1 `
   -P "$SCRIPTS\kalyeah_env_qa_and_export.py" -- --out-dir "export\arena"
@@ -152,7 +164,7 @@ All scripts live in [`.agents/skills/kalyeah-3d-pipeline/scripts/`](.agents/skil
 | # | Script | Responsibility |
 | :-: | :--- | :--- |
 | 01 | [`kalyeah_template_rig_builder.py`](.agents/skills/kalyeah-3d-pipeline/scripts/kalyeah_template_rig_builder.py) | Generates canonical `kalyeah_base_{kid,agile,heavy}.blend` (`1.50/1.75/2.02 m`, 66 bones, 16 morphs, 7 sockets, 5 `excl_*`). |
-| 02 | [`kalyeah_prep_highpoly.py`](.agents/skills/kalyeah-3d-pipeline/scripts/kalyeah_prep_highpoly.py) | Gate 1.5 Image-to-3D salvage: welds glTF doubles, orients `-Y`/`+Z`, grounds `Z = 0`, scales to archetype height, emits 3D landmarks. |
+| 02 | [`kalyeah_prep_highpoly.py`](.agents/skills/kalyeah-3d-pipeline/scripts/kalyeah_prep_highpoly.py) | Gate 1.5 sculpt intake (hand-made sculpts only, no image-to-3D): welds doubles, orients `-Y`/`+Z`, grounds `Z = 0`, scales to archetype height, emits 3D landmarks. |
 | 03 | [`kalyeah_wrap_template.py`](.agents/skills/kalyeah-3d-pipeline/scripts/kalyeah_wrap_template.py) | Biharmonic RBF warp (warps Armature edit-bones + sockets + Jacobian shape keys), `excl_*`-protected BVH Shrinkwrap, Taubin smooth. |
 | 04 | [`kalyeah_modular_gear_rig.py`](.agents/skills/kalyeah-3d-pipeline/scripts/kalyeah_modular_gear_rig.py) | BVH Strip-and-Seal hidden body faces, role-based skinning (`rigid_single_bone`, `leaf_chain_only` `0.0` bleed, `foot_toe_split`), VFX sockets. |
 | 05 | [`kalyeah_uv_td_pack.py`](.agents/skills/kalyeah-3d-pipeline/scripts/kalyeah_uv_td_pack.py) | 100% Hard-Edge↔UV-Seam sync, zone-weighted TD (`1.5–1.85×` Face, `1.2–1.6×` Back-Hair), `+1.0 U` mirror stack, `128 px` Trim V-bands. |
