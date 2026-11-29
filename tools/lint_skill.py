@@ -8,6 +8,7 @@ Checks what prose cannot enforce:
   frontmatter    name matches folder, description is a trigger and <= 1024 chars
   budget         each SKILL.md stays under its byte budget (it loads on every use)
   family         the router names every area skill; every area skill exists
+  sections       every area skill has Rules, Load, Steps, Gate, Hand off, in order
   routing        every hub references/*.md and scripts/*.py is named by some SKILL.md;
                  every hub path a SKILL.md names exists
   flags          every --flag shown after a script name in docs exists in that
@@ -274,6 +275,22 @@ def check_drift(md_files, spec):
                     err(f"{md.relative_to(REPO)}:{line}: {label} {got:g} != kalyeah_spec.json {key} = {want:g}")
 
 
+AREA_SECTIONS = ("## Rules", "## Load", "## Steps", "## Gate", "## Hand off")
+
+
+def check_area_sections(skills):
+    for name, body in skills.items():
+        if name == HUB:
+            continue
+        found = {h: re.search(rf"^{re.escape(h)}\b", body, re.M) for h in AREA_SECTIONS}
+        missing = [h for h, m in found.items() if not m]
+        if missing:
+            err(f"{name}/SKILL.md is missing section(s): {', '.join(missing)}")
+        order = [m.start() for m in found.values() if m]
+        if order != sorted(order):
+            err(f"{name}/SKILL.md sections must run in this order: {', '.join(AREA_SECTIONS)}")
+
+
 def check_spec_keys(skills, spec):
     for name, body in skills.items():
         for line in body.splitlines():
@@ -311,6 +328,7 @@ def main(argv=None):
     )
 
     check_family(root, skills)
+    check_area_sections(skills)
     check_spec_keys(skills, spec)
     check_routing(hub_dir, skills)
     check_flags(hub_dir, md_files)

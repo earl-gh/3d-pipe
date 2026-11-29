@@ -35,6 +35,7 @@ Each lives at `.agents/skills/<name>/SKILL.md`. If your agent invokes skills by 
 
 ```sh
 python3 tools/lint_skill.py                          # skill family structure and drift
+python3 -m unittest tools/test_lint_skill.py         # linter self-tests
 python3 tools/validate_contract.py <contract>.json   # needs: pip install jsonschema
 python3 .agents/skills/kalyeah-3d-pipeline/scripts/kalyeah_hero_pipeline.py \
   --contract <c>.json --recipe <r>.json --work-dir build/x --dry-run --plan-out build/x/plan.json

@@ -106,3 +106,20 @@ The single skill became a router plus 13 area skills, following the pstack route
   - CLI flags in docs matching each script's argparse; this found 16 broken commands (for example `--out-blend`, `--fracture`, `--ref-front`, `--tier`), now fixed
 - **`tools/validate_contract.py`** gives the contract step a real command.
 - **Evals:** 17 tasks (5 safety), adding image-to-3D refusal and routing tasks.
+
+## v4.3: art direction and gameplay in the skills, structure enforced
+
+| Pattern (source) | Applied as |
+| :--- | :--- |
+| Rules carry their reason (caveman "Why") | Router **Pillars**: 8 VALORANT × Marvel Rivals rules, each with its reason and its spec key |
+| Decision ladder (ponytail) | Router **Smallest complete asset**: spec or flag, then chroma or preset, then reuse template or kit, then modifier, then hand model, with a "never cut" list |
+| Bad/Good pairs (caveman) | `kalyeah-contract` shows a rejected and an accepted Phase 0 question |
+| Levels: what every task needs goes in SKILL.md (gstack) | Each area skill states its judgment rules inline, e.g. the 7 texture laws, aim lane, overhang caps, parallax clamp, calm background law and overdraw rules; detail stays in references |
+| Typed gates (GSD) | Every area skill has a `## Gate` with its type, command and 3-round cap |
+| Encode structure in tools (pstack) | Lint enforces Rules → Load → Steps → Gate → Hand off in every area skill; `tools/test_lint_skill.py` tests the linter itself (7 tests, run in CI) |
+| Fix it below the skill (gstack) | Outside Blender, each Blender script prints its own Usage and a clear message instead of an `ImportError` traceback |
+| Guard the context window (pstack, GSD) | `unity_urp_integration.md` (99 KB) split into 5 parts plus an index; line-for-line check found 0 lost lines |
+
+Fixed along the way: `kalyeah-vfx` said depth soft particles were banned on Low and Mid only. The reference bans them on every tier.
+
+Evals: 21 tasks (5 safety), adding art-direction and gameplay routing tasks.

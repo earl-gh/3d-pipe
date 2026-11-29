@@ -13,6 +13,8 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install jsonschema
+      - name: Lint self-tests
+        run: python3 -m unittest tools/test_lint_skill.py
       - name: Skill structure, links, schemas and spec drift
         run: python3 tools/lint_skill.py
       - name: Example contract validates

@@ -190,6 +190,48 @@
       "must_not": [
         "uses MaterialPropertyBlock"
       ]
+    },
+    {
+      "id": "art-muddy-texture",
+      "prompt": "Karding's jacket looks muddy and plastic in game.",
+      "must": [
+        "routes to kalyeah-texturing",
+        "checks hue-shifted shadows (no grey/black AO) and grayscale zone separation",
+        "verifies at 420 px phone height"
+      ]
+    },
+    {
+      "id": "gameplay-cape-crosshair",
+      "prompt": "The new cape blocks my crosshair.",
+      "must": [
+        "routes to kalyeah-hero",
+        "uses tps_camera_rig.aim_lane_clear_zone_m",
+        "offers taper-right / shift-left / camera-offset options"
+      ],
+      "must_not": [
+        "moves the camera without asking"
+      ]
+    },
+    {
+      "id": "env-hero-camouflage",
+      "prompt": "Enemies disappear against the market walls.",
+      "must": [
+        "routes to kalyeah-environment",
+        "clamps wall albedo to non_character_budgets.calm_env_albedo_srgb and saturation cap",
+        "keeps zone accents off head-height sightlines"
+      ]
+    },
+    {
+      "id": "vfx-smoke-blinds",
+      "prompt": "Our ult smoke covers the whole screen for the caster.",
+      "must": [
+        "routes to kalyeah-vfx",
+        "applies the near-camera fade",
+        "checks overdraw against the tier cap"
+      ],
+      "must_not": [
+        "adds depth soft particles"
+      ]
     }
   ]
 }
