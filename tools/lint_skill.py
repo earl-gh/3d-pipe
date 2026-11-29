@@ -17,8 +17,11 @@ Checks what prose cannot enforce:
                  line that states the ban
   spec keys      every key on a "Spec keys:" line exists in kalyeah_spec.json
   links          every relative markdown link in the skill and research resolves
-  scripts        every script compiles, has a Usage docstring, and uses no
-                 forbidden Blender API from kalyeah_spec.json (code tokens only)
+  scripts        every script compiles and has a Usage docstring
+  code bans      tools/kalyeah_code_lint.py passes on the hub scripts and on every
+                 C#, HLSL and Python sample in the references (agents copy them)
+  spec           invariants inside kalyeah_spec.json hold (LOD caps shrink, copies
+                 of one value agree, trim bands tile the sheet, palettes complete)
   schemas        schemas are valid Draft 2020-12; example contracts validate
   drift          numbers copied into prose match kalyeah_spec.json
 
@@ -28,11 +31,9 @@ Exit 0 when clean, 1 on any error. Needs `jsonschema` for the schema checks
 """
 
 import argparse
-import io
 import json
 import re
 import sys
-import tokenize
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -202,17 +203,7 @@ def check_links(md_files):
                 err(f"{md.relative_to(REPO)}: broken link {target}")
 
 
-def code_tokens(source):
-    """Source text with comments and string literals removed."""
-    out = []
-    for tok in tokenize.generate_tokens(io.StringIO(source).readline):
-        if tok.type not in (tokenize.COMMENT, tokenize.STRING):
-            out.append(tok.string)
-    return " ".join(out)
-
-
 def check_scripts(skill_dir, spec):
-    forbidden = spec.get("dcc", {}).get("forbidden_apis", [])
     for script in sorted((skill_dir / "scripts").glob("*.py")):
         src = script.read_text(encoding="utf-8")
         rel = script.relative_to(REPO)
@@ -224,11 +215,66 @@ def check_scripts(skill_dir, spec):
         doc = re.match(r'^\s*(?:#[^\n]*\n)*\s*"""(.*?)"""', src, re.S)
         if not doc or "Usage" not in doc.group(1):
             err(f"{rel}: module docstring must include a Usage section")
-        code = re.sub(r"\s+", "", code_tokens(src))
-        for api in forbidden:
-            needle = re.sub(r"\s+", "", api).replace('"', "'")
-            if needle in code.replace('"', "'"):
-                err(f"{rel}: uses forbidden Blender API {api!r} (kalyeah_spec.json dcc.forbidden_apis)")
+
+
+FENCE_KINDS = {"csharp": "cs", "cs": "cs", "c#": "cs", "hlsl": "shader", "shader": "shader",
+               "shaderlab": "shader", "glsl": "shader", "python": "py", "py": "py"}
+
+
+def check_code_bans(skill_dir):
+    import kalyeah_code_lint as code_lint
+    hits = code_lint.lint_paths([skill_dir / "scripts"])
+    for md in sorted((skill_dir / "references").glob("*.md")):
+        text = md.read_text(encoding="utf-8")
+        for m in re.finditer(r"```([A-Za-z#+]*)\n(.*?)```", text, re.S):
+            kind = FENCE_KINDS.get(m.group(1).lower())
+            if kind:
+                offset = text.count("\n", 0, m.start(2))
+                hits += [(str(md), offset + line, rid, fix) for _, line, rid, fix in code_lint.lint_text(m.group(2), kind, str(md))]
+    for where, line, rid, fix in hits:
+        err(f"{Path(where).resolve().relative_to(REPO)}:{line}: [{rid}] {fix}")
+
+
+def check_spec_invariants(spec):
+    def need(ok, msg):
+        if not ok:
+            err(f"kalyeah_spec.json: {msg}")
+    hb, lod = spec["hero_budgets"], spec["lod_generation"]
+    tris = [hb["lod0_flagship_tris_standard"], hb["lod1_mid_tris"], hb["lod2_far_budget_tris"]]
+    need(all(a[0] > b[1] for a, b in zip(tris, tris[1:])), f"hero LOD triangle budgets must shrink LOD0 > LOD1 > LOD2: {tris}")
+    bones = [hb["max_deform_bones_lod0"], hb["max_deform_bones_lod1"], hb["max_deform_bones_lod2"]]
+    need(bones == sorted(bones, reverse=True), f"deform bone caps must shrink per LOD: {bones}")
+    need(hb["min_deform_bones_lod0"] <= hb["canonical_deform_bones_lod0"] <= hb["max_deform_bones_lod0"], "canonical bone count outside its LOD0 range")
+    springs = [hb["max_dynamic_spring_bones_lod0"], hb["max_dynamic_spring_bones_lod1"], hb["max_dynamic_spring_bones_lod2"]]
+    need(springs == sorted(springs, reverse=True), f"spring caps must shrink per LOD: {springs}")
+    for key_hb, key_lod in (("max_deform_bones_lod1", "lod1_max_deform_bones"), ("max_deform_bones_lod2", "lod2_max_deform_bones"),
+                            ("max_dynamic_spring_bones_lod1", "lod1_max_dynamic_springs"), ("max_dynamic_spring_bones_lod2", "lod2_max_dynamic_springs"),
+                            ("max_skin_influences_lod2", "lod2_max_skin_influences")):
+        need(hb[key_hb] == lod[key_lod], f"hero_budgets.{key_hb} = {hb[key_hb]} but lod_generation.{key_lod} = {lod[key_lod]}")
+    need(spec["skeleton_contract"]["canonical_deform_bone_count"] == hb["canonical_deform_bones_lod0"], "skeleton_contract and hero_budgets disagree on the canonical bone count")
+    for name, a in spec["archetypes"].items():
+        lo, hi = a["height_range_m"]
+        need(lo <= a["canonical_height_m"] <= hi, f"archetypes.{name}: canonical height outside height_range_m")
+        need(a["character_controller"]["height_m"] == a["canonical_height_m"], f"archetypes.{name}: controller height != canonical height")
+    tb = spec["trim_sheet_v_bands_2048"]
+    res, snap, bands = tb["texture_res_px"], tb["grid_snap_px"], tb["bands"]
+    need(bands[0]["v_min"] == 0.0 and bands[-1]["v_max"] == 1.0, "trim bands must start at V 0 and end at V 1")
+    for prev, cur in zip(bands, bands[1:]):
+        need(prev["v_max"] == cur["v_min"], f"trim bands {prev['id']} and {cur['id']} leave a gap or overlap")
+    for band in bands:
+        px = [round(band["v_min"] * res), round(band["v_max"] * res)]
+        need(px == band["px_range"], f"trim band {band['id']}: px_range {band['px_range']} != V range x {res} = {px}")
+        need(band["height_px"] == px[1] - px[0] and band["height_px"] % snap == 0, f"trim band {band['id']}: height_px must match px_range and be a multiple of {snap}")
+    pal = spec["colorblind_team_palettes"]
+    keys = set(pal["Default"])
+    for mode, colors in pal.items():
+        if isinstance(colors, dict) and mode != "cvd_qa_thresholds":
+            need(set(colors) == keys, f"colorblind_team_palettes.{mode} keys differ from Default")
+    need(spec["tps_camera_rig"]["aim_lane_clear_zone_m"]["max_intrusion_pct"]
+         == spec["visual_qa_6cam"]["visual_diff_thresholds"]["max_aim_lane_intrusion_pct"],
+         "tps_camera_rig and visual_qa_6cam disagree on the aim-lane intrusion cap")
+    need(spec["tps_camera_rig"]["aim_lane_clear_zone_m"]["x_range"] == hb["aim_lane_clearance_m"]["x_range"],
+         "tps_camera_rig and hero_budgets disagree on the aim-lane X range")
 
 
 def check_schemas(skill_dir):
@@ -335,6 +381,8 @@ def main(argv=None):
     check_no_image_to_3d(root)
     check_links(md_files)
     check_scripts(hub_dir, spec)
+    check_code_bans(hub_dir)
+    check_spec_invariants(spec)
     check_schemas(hub_dir)
     check_drift(md_files, spec)
 

@@ -64,6 +64,29 @@ class LintTest(unittest.TestCase):
         self.assertEqual(len(L.errors), 1, L.errors)
         self.assertIn("'a.c'", L.errors[0])
 
+    def test_spec_invariants_catch_internal_drift(self):
+        import copy
+        spec = L.json.loads((HUB_DIR / "resources" / "kalyeah_spec.json").read_text())
+        L.check_spec_invariants(spec)
+        self.assertEqual(L.errors, [])
+        bad = copy.deepcopy(spec)
+        bad["lod_generation"]["lod1_max_deform_bones"] = 60
+        bad["trim_sheet_v_bands_2048"]["bands"][1]["v_min"] = 0.49
+        L.check_spec_invariants(bad)
+        self.assertTrue(any("lod1_max_deform_bones" in e for e in L.errors), L.errors)
+        self.assertTrue(any("gap or overlap" in e for e in L.errors), L.errors)
+
+    def test_code_lint_bans_and_ignores_comments_and_strings(self):
+        import kalyeah_code_lint as C
+        cs = '// MaterialPropertyBlock in a comment\nvar s = "MaterialPropertyBlock";\nvar b = new MaterialPropertyBlock();\n'
+        self.assertEqual([h[1:3] for h in C.lint_text(cs, "cs", "x")], [(3, "unity-mpb")])
+        py = "me.use_auto_smooth = True\nok = mat.node_tree\nok2 = channelbag.fcurves\nx = action.fcurves\n"
+        self.assertEqual(sorted(h[2] for h in C.lint_text(py, "py", "x")), ["blender-action-fcurves", "blender-mesh-use-auto-smooth"])
+        hero = 'Shader "Kalyeah/StylizedHero_URP" { clip(a); }'
+        dissolve = 'Shader "Kalyeah/Hero_Dissolve_URP" { clip(a); }'
+        self.assertEqual(len(C.lint_text(hero, "shader", "x")), 1)
+        self.assertEqual(C.lint_text(dissolve, "shader", "x"), [])
+
     def test_real_tree_is_clean(self):
         L.REPO = self._repo
         self.assertEqual(L.main([]), 0, L.errors)
