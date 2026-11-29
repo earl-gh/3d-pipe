@@ -26,3 +26,17 @@ jobs:
           --contract examples/hero_contract_example.json
           --recipe examples/hero_recipe_example.json
           --work-dir "$RUNNER_TEMP/dry" --dry-run --plan-out "$RUNNER_TEMP/dry/plan.json"
+
+  blender-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Blender 5.2.2 as a Python module, plus EGL for the render steps
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libegl1
+          pip install bpy==5.2.2
+      - name: Run the Blender scripts on the canonical templates
+        run: python3 tools/blender_smoke.py
