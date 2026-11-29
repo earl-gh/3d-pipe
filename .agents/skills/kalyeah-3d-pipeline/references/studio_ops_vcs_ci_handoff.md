@@ -506,9 +506,11 @@ jobs:
           $changed = git diff --name-only origin/${{ github.base_ref }}...HEAD -- "Assets/Art/**/*.fbx"
           foreach ($f in $changed) {
             if (Test-Path $f) {
+              # kalyeah_qa_gate.py audits the open scene, so import the FBX first.
               & $blender -b --factory-startup --python-exit-code 1 `
+                --python-expr "import bpy; bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.fbx(filepath=r'$f')" `
                 -P ".agents\skills\kalyeah-3d-pipeline\scripts\kalyeah_qa_gate.py" -- `
-                --in-fbx "$f" --out-json "qa_$([IO.Path]::GetFileNameWithoutExtension($f)).json"
+                --out-json "qa_$([IO.Path]::GetFileNameWithoutExtension($f)).json"
             }
           }
 

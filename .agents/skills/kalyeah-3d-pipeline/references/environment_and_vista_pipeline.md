@@ -161,7 +161,7 @@ Author all wall grime, leaks, floor cracks, bullet scorches, callout stencils, d
 Do **not** use runtime Voronoi mesh slicing or heavy desktop chaos-physics solvers on mobile. Kalyeah uses a deterministic **Manifold Pre-Fracture + Prefab-Swap + Pooled Debris + `NavMeshObstacle` Carve** pipeline:
 
 1. **Watertight Pre-Fracture in Blender 5.2 (`kalyeah_env_terrain_breakable.py`):**
-   - Author the intact cover (`SM_Cover_Kiosk_Breakable`, `<= 800` tris) and run `kalyeah_env_terrain_breakable.py --fracture` to generate **`6–12` watertight manifold chunks** (`SM_Cover_Kiosk_Chunk_01..08`, total fractured tris `<= 2.5×` intact budget).
+   - Author the intact cover (`SM_Cover_Kiosk_Breakable`, `<= 800` tris) and run `kalyeah_env_terrain_breakable.py --mode breakable --target SM_Cover_Kiosk_Breakable --chunks 8` to generate **`6–12` watertight manifold chunks** (`SM_Cover_Kiosk_Chunk_01..08`, total fractured tris `<= 2.5×` intact budget).
    - Assign Material Slot `0` = exterior Master Trim Sheet and Material Slot `1` = fractured interior concrete/wood strip (mapped to Trim Band 1/3 — **zero extra textures!**).
 2. **Lightmap Ban (Prevent Floating Shadow Ghosts):**
    - Set `Contribute GI = OFF` on every `_Breakable` intact mesh and chunk; strip `UV1` lightmap generation in `KalyeahAssetPostprocessor.cs`. Light strictly via **Unity Light Probes** + vertex-color base contact AO (`VC.R`).
@@ -213,7 +213,7 @@ $B = "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
 # 1. Snap modular kit faces onto exact 128 px power-of-2 Trim-Sheet V-bands (512 px/m):
 & $B -b arena_kit.blend --factory-startup --python-exit-code 1 `
   -P ".agents\skills\kalyeah-3d-pipeline\scripts\kalyeah_uv_td_pack.py" -- `
-  --trim-bands --texel-density 512 --save ./work/arena_kit_uv.blend
+  --object SM_Kit_Wall_4m --mode trim --px-per-m 512 --save ./work/arena_kit_uv.blend
 
 # 2. Validate 4m grid, FWN, Z-fighting, UV1, UBX/UCX, static LOD0-2 & export Unity FBX:
 & $B -b ./work/arena_kit_uv.blend --factory-startup --python-exit-code 1 `
@@ -223,12 +223,14 @@ $B = "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
 # 3. Prep stylized foliage (canopy dome custom normals, wind VC, <20% dead alpha QA):
 & $B -b foliage_palms.blend --factory-startup --python-exit-code 1 `
   -P ".agents\skills\kalyeah-3d-pipeline\scripts\kalyeah_foliage_prep.py" -- `
-  --out-blend ./work/foliage_prepped.blend --qa-out ./qa/foliage_qa.json
+  --canopy SM_Palm_Canopy --trunk SM_Palm_Trunk --alpha-image ./T_LeafCard_BaseMap.png `
+  --save ./work/foliage_prepped.blend --out-json ./qa/foliage_qa.json
 
 # 4. Bake ground tri-vertex puddles & manifold pre-fractured _Breakable debris chunks:
 & $B -b arena_cover.blend --factory-startup --python-exit-code 1 `
   -P ".agents\skills\kalyeah-3d-pipeline\scripts\kalyeah_env_terrain_breakable.py" -- `
-  --fracture --chunks 8 --out-dir ./export/env/breakables
+  --mode breakable --target SM_Cover_Crate_Breakable --chunks 8 --seed 42 `
+  --save ./export/env/breakables/crate_breakable.blend --out-json ./export/env/breakables/crate_manifest.json
 
 # 5. Generate Ring-2 Mid-Ground (6-12 DC) + Ring-3 Parallax Vista (2-4 DC; <=16 total):
 & $B -b --factory-startup --python-exit-code 1 `

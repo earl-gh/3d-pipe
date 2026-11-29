@@ -174,7 +174,7 @@ Every construct MUST pass **Phase 0 Grill Bank D** (`grill_interview_protocol.md
 & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" `
   -b construct.blend --factory-startup --python-exit-code 1 `
   -P ".agents/skills/kalyeah-3d-pipeline/scripts/kalyeah_qa_gate.py" -- `
-  --mode construct --tier turret --out-json qa_construct.json
+  --mode construct --construct-tier turret_or_pet --out-json qa_construct.json
 ```
 
 | QA Gate Check | Tier C1 (`micro`) | Tier C2 (`turret` / `pet`) | Tier C3 (`mech`) | Fail Action |

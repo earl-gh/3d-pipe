@@ -1,17 +1,19 @@
-# Gate 1.5 — Concept-to-3D Accuracy Bridge & Image-to-3D Salvage Protocol (Kalyeah v4.0.0)
+# Gate 1.5 — Concept-to-3D Accuracy Bridge & Sculpt Intake Protocol (Kalyeah v4.1)
 
-> **Purpose:** Mandatory visual-to-spatial verification bridge between **Phase 0 (`<asset>_contract.json` freeze)** and **Phase 2 (canonical wrapping, modeling, and baking)**. Eliminates silhouette drift, perspective guesswork, fused AI blobs, and proportion creep by enforcing neutral `35°` A-pose orthographic turnarounds, quantitative focal-length de-distortion, disciplined Image-to-3D salvage, pixel-locked Blender 5.2.2 LTS reference planes, and closed-loop Silhouette IoU / Hausdorff sign-off via [`scripts/kalyeah_visual_diff_qa.py`](../scripts/kalyeah_visual_diff_qa.py).
+> **Policy: Kalyeah uses no image-to-3D generation.** Every mesh is modeled or sculpted from the canonical templates in Blender (or sculpted in ZBrush and brought in), guided by the approved ortho turnaround. Never call, suggest or import output from an image-to-3D tool.
+
+> **Purpose:** Mandatory visual-to-spatial verification bridge between **Phase 0 (`<asset>_contract.json` freeze)** and **Phase 2 (canonical wrapping, modeling, and baking)**. Eliminates silhouette drift, perspective guesswork, fused gear-to-skin sculpts, and proportion creep by enforcing neutral `35°` A-pose orthographic turnarounds, quantitative focal-length de-distortion, disciplined sculpt intake, pixel-locked Blender 5.2.2 LTS reference planes, and closed-loop Silhouette IoU / Hausdorff sign-off via [`scripts/kalyeah_visual_diff_qa.py`](../scripts/kalyeah_visual_diff_qa.py).
 
 ---
 
 ## 1. Why Gate 1.5 Is Mandatory (The Single-Concept Failure Mode)
 
-Jumping directly from a single 2D concept image into 3D modeling or Image-to-3D (`Meshy`, `Tripo`, `Hunyuan3D`) fails silently in five predictable ways:
+Jumping directly from a single 2D concept image into 3D modeling fails silently in five predictable ways:
 
 1. **Perspective Lies About Proportions:** Hero splash art is typically painted at `28–40 mm` equivalent heroic low-angle perspective—enlarging boots and near hands by `15–25%`, shrinking heads, and compressing far shoulders by `cos(theta)`.
 2. **Dynamic Poses Hide Joint Centers:** Twisting spines, raised arms, crossed knees, and billowing capes obscure true clavicle height, iliac crest width, and inseam length, causing `kalyeah_wrap_template.py` to bake pose asymmetry permanently into the rest skeleton.
 3. **Unseen Back Syndrome (*Marvel Rivals* 95% Camera):** Players stare at the hero's back from `2.45 m` behind the right shoulder all match. Guessing rear hair parting, cape hem, collar closures, and back straps during 3D modeling guarantees mid-production rework.
-4. **Fused Gear-to-Skin AI Blobs:** Feeding a clothed splash directly into Image-to-3D fuses lips, eyelids, fingers, masks, hoods, sandals, and straps into a single solid shell—breaking facial BlendShapes, finger curls, and modular skin swaps.
+4. **Fused Gear-to-Skin Sculpts:** Sculpting straight from a clothed splash fuses lips, eyelids, fingers, masks, hoods, sandals, and straps into a single solid shell—breaking facial BlendShapes, finger curls, and modular skin swaps. Sculpt the bare body from the template first, then gear as separate meshes.
 5. **Subjective "Looks Close Enough" Drift:** Without pixel-registered orthographic diffing, subtle `6–10%` drift in head size, brow angle, or shoulder width accumulates across wrap, sculpt, and LOD stages until the hero no longer resembles the approved concept.
 
 ```mermaid
@@ -47,14 +49,14 @@ Every Hero Character (and any complex Construct/Weapon with non-trivial depth) r
 
 | Ortho Layer | Required Views | Exact Neutral Pose & Projection Contract | Purpose in Pipeline |
 | :--- | :--- | :--- | :--- |
-| **Layer A: Bare-Body Canonical Sheet** | Front, Back, Left, Right | Strict **orthographic projection** (zero lens convergence), arms angled **`35°` downward** from horizontal, palms facing down/inward `10°`, fingers relaxed and clearly separated, legs parallel at shoulder width, soles flat on **`Z = 0.000 m`**, eyes level forward, relaxed neutral lips, zero torso twist. | Verifies exact archetype fit (`base_kid` `1.50 m` / `base_agile` `1.75 m` / `base_heavy` `2.02 m`), locks bare-body landmarks (`L_crown` → `L_ankle`), and supplies a clean source if Image-to-3D is used for bare-body volume. |
+| **Layer A: Bare-Body Canonical Sheet** | Front, Back, Left, Right | Strict **orthographic projection** (zero lens convergence), arms angled **`35°` downward** from horizontal, palms facing down/inward `10°`, fingers relaxed and clearly separated, legs parallel at shoulder width, soles flat on **`Z = 0.000 m`**, eyes level forward, relaxed neutral lips, zero torso twist. | Verifies exact archetype fit (`base_kid` `1.50 m` / `base_agile` `1.75 m` / `base_heavy` `2.02 m`), locks bare-body landmarks (`L_crown` → `L_ankle`), and is the reference the bare-body sculpt is matched to. |
 | **Layer B: Clothed & Gear-Layered Sheet** | Front, Back, Left, Right *(+ Top if wide gear)* | Identical `35°` A-pose pixel-registered to Layer A with horizontal alignment guides across **10 anatomical levels** (`Crown`, `Brow`, `Chin`, `Clavicle`, `Elbow`, `Waist`, `Hip/Crotch`, `Knee`, `Ankle`, `Sole Z = 0.000 m`). | Resolves unseen 3P Back (`95%` camera), verifies Right-Shoulder Aim-Lane (`X = +0.18..+0.35 m`, `Z = 74–94% H`), locks modular skin cut-seam rings (Neck/Wrist/Waist/Ankle), and serves as ground truth for `kalyeah_visual_diff_qa.py`. |
 
 ### 3.2 Turnaround Synthesis & Flat-Light Hygiene Rules
 
 When synthesizing missing Front/Back/Side orthographic views (via 2D paintover or controlled image-to-image synthesis):
 
-1. **Flat Neutral Albedo Lighting Only:** Render the turnaround in flat, shadowless diffuse lighting on a neutral mid-grey background (`#808080`). Ban dramatic rim lights, directional sun casts, bloom, and dark vignette—baked lighting fools both human reviewers and Image-to-3D generators into carving shadows as geometry.
+1. **Flat Neutral Albedo Lighting Only:** Render the turnaround in flat, shadowless diffuse lighting on a neutral mid-grey background (`#808080`). Ban dramatic rim lights, directional sun casts, bloom, and dark vignette—baked lighting fools reviewers and sculptors into carving shadows as geometry.
 2. **Strict Horizontal Cross-View Alignment:** Draw 1 px horizontal registration lines across all four panels at `Crown`, `Eye-Line`, `Chin`, `Shoulder Acromion`, `Elbow`, `Wrist`, `Crotch`, `Knee`, `Ankle`, and `Sole Z = 0.000 m`. A vertical mismatch exceeding `1.5% H` between Front and Side views invalidates the turnaround.
 3. **Explicit Unseen-Geometry Resolution:** The **Back View** must unambiguously define back-hair parting and layering, rear collar/hood/strap clasps, cape/coat hem curve, weapon holster attachment, and rear shoe/heel construction.
 4. **Right-Shoulder Aim-Lane Pre-Audit:** Overlay the 3P aim-lane exclusion box (`X = +0.18..+0.35 m`, `Z = 74–94% H`) onto the Back View before user sign-off. Flag and trim oversized right-side collars, pauldrons, or asymmetric hair masses here—never after rigging.
@@ -87,44 +89,43 @@ Always cross-check de-distorted orthographic ratios against the locked v4.0.0 Ka
 
 ---
 
-## 5. Image-to-3D (`Meshy` / `Tripo` / `Hunyuan3D`) Salvage Checklist
+## 5. High-Poly Sculpt Source & Intake Checklist (No Image-to-3D)
 
-Image-to-3D meshes are **HIGH-POLY SCULPT PROXIES ONLY** — they are **NEVER** shipped directly as game-ready topology or used to bypass canonical `kalyeah_base_{kid,agile,heavy}.blend` wrapping.
+The high-poly source that `kalyeah_wrap_template.py` wraps onto is always authored by hand:
 
-### 5.1 Go / No-Go Rule: When to Use Image-to-3D vs. Sculpt From Template
+- **Organic body and face:** sculpt on a copy of `assets/templates/kalyeah_base_{kid,agile,heavy}.blend` in Blender, with the approved Layer A ortho views loaded as reference planes (section 6). Starting from the template keeps the mouth bag, eyelids, fingers and proportions right from the first stroke.
+- **Gear, masks, footwear, hair shells:** model or sculpt each as a separate object over the body. Never fuse gear into skin.
+- **Hard-surface parts** (VALORANT Asaro bevels, armor plates): box-model clean quads on the archetype base; this is faster than sculpting planar precision.
+- **External sculpts** (ZBrush or another DCC): allowed, but they enter through `kalyeah_prep_highpoly.py` like any other sculpt.
 
-- **USE Image-to-3D (then salvage)** when: you need rapid organic silhouette volume for a complex prop, stylized hair blockout, mask/helmet sculpt source, or bare-body proportion reference fed from the approved **Layer A Bare-Body `35°` A-pose** ortho.
-- **SKIP Image-to-3D (author directly from `kalyeah_base_*.blend`)** when: the hero has tight modular layers (cardboard mask over face, open-toe sandals, multi-layered straps, floating capes) where AI fusion cleanup would exceed **45 minutes**, OR when hard-surface planar precision (*VALORANT* Asaro bevels) is faster to box-model cleanly on the archetype base.
+### 5.1 Sculpt Intake Checklist
 
-### 5.2 Mandatory 10-Point Image-to-3D Salvage Checklist
+Every sculpt imported from outside the working `.blend` (`.fbx` / `.obj` / `.glb`) passes these checks before `kalyeah_wrap_template.py` or `kalyeah_bake_and_synth.py`:
 
-Every imported `.glb` / `.fbx` / `.obj` from `Meshy`, `Tripo`, or `Hunyuan3D` MUST pass all 10 salvage checks before entering `kalyeah_wrap_template.py` or `kalyeah_bake_and_synth.py`:
-
-| # | Salvage Gate | Required Fix / Invariant | Automated By |
+| # | Check | Required Fix / Invariant | Automated By |
 | :---: | :--- | :--- | :--- |
-| **1** | **Forward & Up Axis Orientation** | Auto-orient hero facing **`-Y`** with head up **`+Z`** (fix `+Y` backward exports, `90°` yaw offsets, and tilted ground planes); apply all transforms (`Scale = (1, 1, 1)`). | `kalyeah_prep_highpoly.py` |
-| **2** | **Ground Contact & Symmetry Center** | Translate lowest sole vertex strictly to **`Z = 0.000 m`** and center ankle/pelvis midpoint on **`X = 0.000 m`**. | `kalyeah_prep_highpoly.py` |
-| **3** | **glTF UV-Seam Weld & Manifold Clean** | Weld split UV-island vertices (`remove_doubles` at `0.0002 m`), delete stray floating debris (`< 0.1%` volume), recalculate outward normals, and purge corrupted custom split normals. | `kalyeah_prep_highpoly.py` |
-| **4** | **Archetype Height & Scale Rescaling** | Uniformly rescale to exact contract `target_height_m` (`1.50 / 1.75 / 2.02 m` ± `0.005 m`) and audit shoulder/head/inseam aspect ratios against `<asset>_contract.json`. | `kalyeah_prep_highpoly.py` |
-| **5** | **Separate Fused Lips (Mouth-Bag Cut)** | Inspect mouth line at `200%` zoom: NEVER leave upper and lower lips bridged by solid AI clay. Preserve/carve clean lip separation or exclude mouth interior from BVH shrinkwrap so `kalyeah_base_*.blend`'s clean mouth bag, teeth, and tongue survive uncollapsed. | Sculpt / `kalyeah_wrap_template.py` exclusion group |
-| **6** | **Separate Fused Eyelids & Cornea** | Clear fused upper/lower eyelid clay and preserve eyeball clearance (`>= 2.0 mm` radial margin) so `Blink_Half` / `Blink_Full` and `eye_L/R` gaze never clip the cornea. | Sculpt / `kalyeah_facial_blendshapes.py` |
-| **7** | **Separate Fused Fingers & Thumbs** | Split webbed AI fingers cleanly down to the proximal knuckle webs and align palm plane flat along the `35°` A-pose arm axis so all `30` finger deform bones bind cleanly with zero cross-finger bleed. | Sculpt / `kalyeah_wrap_template.py` exclusion group |
-| **8** | **Detach Fused Gear / Masks / Footwear** | Never shrinkwrap the bare-body mesh onto a mask, hood, collar, backpack, or sandal strap! Slice fused gear into separate high-poly sub-objects (or delete and remodel cleanly as separate modular quad meshes). | Manual split + `kalyeah_modular_gear_rig.py` |
-| **9** | **De-Light Baked AI Albedo** | Strip dark baked AI shadows out of eye sockets, nose underside, neck, and armpits before Cycles transfer baking; let `kalyeah_bake_and_synth.py` re-synthesize hue-shifted *VALORANT* AO and vertical gradients cleanly. | `kalyeah_bake_and_synth.py` |
-| **10** | **Landmark & Symmetry JSON Emission** | Emit verified 3D landmark anchors (`L_crown`, `L_chin`, `L_shoulder_L/R`, `L_elbow_L/R`, `L_wrist_L/R`, `L_hip_L/R`, `L_knee_L/R`, `L_ankle_L/R`) and bilateral symmetry error report (`<= 2.0% H` on symmetric anatomy). | `kalyeah_prep_highpoly.py` |
+| **1** | **Forward & Up Axis** | Hero faces **`-Y`**, head up **`+Z`**; all transforms applied (`Scale = (1, 1, 1)`). | `kalyeah_prep_highpoly.py` |
+| **2** | **Ground & Symmetry Center** | Lowest sole vertex at **`Z = 0.000 m`**, pelvis midpoint on **`X = 0.000 m`**. | `kalyeah_prep_highpoly.py` |
+| **3** | **Weld & Manifold Clean** | Weld split vertices, delete floating debris, recalculate outward normals, purge stale custom normals. | `kalyeah_prep_highpoly.py` |
+| **4** | **Archetype Height** | Uniform rescale to the contract height (`kalyeah_spec.json` `archetypes.*.canonical_height_m`) and audit shoulder/head/inseam ratios. | `kalyeah_prep_highpoly.py` |
+| **5** | **Lips Separated** | Upper and lower lips are not bridged; or exclude the mouth from shrinkwrap so the template's mouth bag survives. | Sculpt / `kalyeah_wrap_template.py --exclude-groups` |
+| **6** | **Eyelids & Cornea Clear** | `>= 2.0 mm` radial eyeball clearance so `Blink_Half` / `Blink_Full` never clip. | Sculpt / `kalyeah_facial_blendshapes.py --check-blink` |
+| **7** | **Fingers Separated** | Fingers split to the knuckle webs, palm aligned to the `35°` A-pose arm axis. | Sculpt / `kalyeah_wrap_template.py --exclude-groups` |
+| **8** | **Gear Detached** | Masks, hoods, collars, backpacks and straps are separate objects, never shrinkwrapped into the body. | Manual split + `kalyeah_modular_gear_rig.py` |
+| **9** | **Landmarks & Symmetry** | Landmark anchors (`L_crown`, `L_chin`, `L_shoulder_L/R`, `L_elbow_L/R`, `L_wrist_L/R`, `L_hip_L/R`, `L_knee_L/R`, `L_ankle_L/R`) emitted; bilateral symmetry error `<= 2.0% H`. | `kalyeah_prep_highpoly.py` |
 
-### 5.3 Headless Blender 5.2.2 LTS Command (`kalyeah_prep_highpoly.py`)
+### 5.2 Headless Command (`kalyeah_prep_highpoly.py`)
 
-```powershell
-& "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b `
-  --factory-startup --python-exit-code 1 `
-  -P ".agents\skills\kalyeah-3d-pipeline\scripts\kalyeah_prep_highpoly.py" -- `
-  --in-mesh ./raw/meshy_hero_raw.glb `
-  --archetype base_agile `
-  --target-height 1.75 `
-  --out-blend ./work/hero_highpoly_prepped.blend `
-  --out-landmarks ./work/hero_highpoly_landmarks.json
+```sh
+blender -b --factory-startup --python-exit-code 1 \
+  -P scripts/kalyeah_prep_highpoly.py -- \
+  --in-file ./sculpt/hero_bare_high.fbx \
+  --archetype agile \
+  --landmarks-out ./work/hero_highpoly_landmarks.json \
+  --save ./work/hero_highpoly_prepped.blend
 ```
+
+For a sculpt already in the open `.blend`, pass `--objects <name>` instead of `--in-file`.
 
 ---
 
@@ -234,11 +235,11 @@ Never rely on subjective eyeball approval alone. Run [`scripts/kalyeah_visual_di
   --factory-startup --python-exit-code 1 `
   -P ".agents\skills\kalyeah-3d-pipeline\scripts\kalyeah_visual_diff_qa.py" -- `
   --contract ./work/hero_contract.json `
-  --ref-front ./refs/ortho_front_clothed.png `
-  --ref-back  ./refs/ortho_back_clothed.png `
-  --ref-side  ./refs/ortho_side_clothed.png `
-  --out-dir   ./qa/visual_diff_after_wrap
+  --ref-ortho ./refs/ortho_front_clothed.png --ortho-view front `
+  --out-dir   ./qa/visual_diff_after_wrap/front --out-json ./qa/visual_diff_after_wrap/front.json
 ```
+
+The script diffs one view per run. Repeat with `--ortho-view back` / `left` / `right` and the matching ortho PNG.
 
 ---
 
@@ -248,6 +249,6 @@ Never rely on subjective eyeball approval alone. Run [`scripts/kalyeah_visual_di
 - `[ ]` Concept perspective distortion diagnosed and normalized onto canonical `base_kid` (`1.50 m`), `base_agile` (`1.75 m`), or `base_heavy` (`2.02 m`) grid.
 - `[ ]` Neutral `35°` A-pose 4-view orthographic turnaround (Bare-Body + Clothed, flat neutral lighting, 10 horizontal registration guides) explicitly approved by user.
 - `[ ]` Unseen 3P Back (`95%` camera) and Right-Shoulder Aim-Lane (`X = +0.18..+0.35 m`, `Z = 74–94% H`) explicitly resolved on the Back View.
-- `[ ]` If Image-to-3D was used: all 10 salvage checks passed (`-Y` forward, `Z = 0.000 m`, welded, separated lips/eyelids/fingers, detached gear, de-lit albedo) via `kalyeah_prep_highpoly.py`.
+- `[ ]` The high-poly source was modeled or sculpted by hand from the template (no image-to-3D), and any imported sculpt passed the section 5.1 intake checks via `kalyeah_prep_highpoly.py`.
 - `[ ]` Blender orthographic reference planes and `CAM_QA_*` cameras match `ortho_scale = target_height_m * 1.15`.
 - `[ ]` `kalyeah_visual_diff_qa.py` achieves **Silhouette IoU `>= 0.88`**, **Hausdorff `<= 3.5% H`**, **Aim-Lane intrusion `<= 5%`**, and green `420 px` + CVD readability checks.

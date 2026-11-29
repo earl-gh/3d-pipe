@@ -1,6 +1,6 @@
 # Phase 0 — Mandatory Principal Tech-Art Grill Protocol (v4.0.0 — Banks A–D, 10–20 Precision Questions)
 
-> **Iron Law of 100% Accuracy:** **NEVER** run an image-to-3D generator, write Blender modeling scripts, or push a single vertex after receiving a reference image until **Phase 0** (`<asset>_contract.json` validated against [`resources/schemas/asset_contract.schema.json`](../resources/schemas/asset_contract.schema.json)) AND **Gate 1.5** (approved 4-view neutral `35°` A-pose orthographic turnaround in [`concept_to_3d_accuracy_bridge.md`](./concept_to_3d_accuracy_bridge.md)) are complete!
+> **Iron Law of 100% Accuracy:** **NEVER** use image-to-3D generation (Kalyeah models every asset by hand from its templates). **NEVER** write Blender modeling scripts or push a single vertex after receiving a reference image until **Phase 0** (`<asset>_contract.json` validated against [`resources/schemas/asset_contract.schema.json`](../resources/schemas/asset_contract.schema.json)) AND **Gate 1.5** (approved 4-view neutral `35°` A-pose orthographic turnaround in [`concept_to_3d_accuracy_bridge.md`](./concept_to_3d_accuracy_bridge.md)) are complete!
 >
 > A 2D reference image hides 50% of the 3D asset (the unseen 3P back, depth thickness, interior layers under masks/clothes, hitbox overhang fairness, deformation extremes, skin-swap cut-seams, audio surface tags, CVD team conflicts, and mobile LOD compromises). Guessing those silently causes **10×–100× double work**.
 

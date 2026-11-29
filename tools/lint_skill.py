@@ -1,17 +1,27 @@
 #!/usr/bin/env python3
-"""Structural lint for the kalyeah-3d-pipeline skill. Runs without Blender.
+"""Structural lint for the Kalyeah skill family. Runs without Blender.
+
+The family is the hub skill `kalyeah-3d-pipeline` (router plus shared spec,
+schemas, scripts and references) and the area skills `kalyeah-*` beside it.
 
 Checks what prose cannot enforce:
   frontmatter    name matches folder, description is a trigger and <= 1024 chars
-  budget         SKILL.md stays under its byte budget (it loads on every use)
-  routing        every references/*.md and scripts/*.py is named in SKILL.md
+  budget         each SKILL.md stays under its byte budget (it loads on every use)
+  family         the router names every area skill; every area skill exists
+  routing        every hub references/*.md and scripts/*.py is named by some SKILL.md;
+                 every hub path a SKILL.md names exists
+  flags          every --flag shown after a script name in docs exists in that
+                 script's argparse
+  no image-to-3D the skill family never names an image-to-3D tool, except on a
+                 line that states the ban
+  spec keys      every key on a "Spec keys:" line exists in kalyeah_spec.json
   links          every relative markdown link in the skill and research resolves
   scripts        every script compiles, has a Usage docstring, and uses no
                  forbidden Blender API from kalyeah_spec.json (code tokens only)
   schemas        schemas are valid Draft 2020-12; example contracts validate
   drift          numbers copied into prose match kalyeah_spec.json
 
-Usage:  python3 tools/lint_skill.py [--skill-dir PATH]
+Usage:  python3 tools/lint_skill.py [--skills-root PATH]
 Exit 0 when clean, 1 on any error. Needs `jsonschema` for the schema checks
 (skipped with a warning when it is missing).
 """
@@ -25,8 +35,10 @@ import tokenize
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-DEFAULT_SKILL = REPO / ".agents" / "skills" / "kalyeah-3d-pipeline"
-SKILL_MD_BUDGET_BYTES = 12_000
+DEFAULT_ROOT = REPO / ".agents" / "skills"
+HUB = "kalyeah-3d-pipeline"
+HUB_BUDGET_BYTES = 10_000
+AREA_BUDGET_BYTES = 6_000
 DESCRIPTION_MAX = 1024
 
 errors = []
@@ -82,35 +94,98 @@ def parse_frontmatter(text):
 
 
 def check_frontmatter(skill_dir, text):
+    where = f"{skill_dir.name}/SKILL.md"
     fm = parse_frontmatter(text)
     if fm.get("name") != skill_dir.name:
-        err(f"SKILL.md: frontmatter name {fm.get('name')!r} != folder {skill_dir.name!r}")
+        err(f"{where}: frontmatter name {fm.get('name')!r} != folder {skill_dir.name!r}")
     desc = fm.get("description", "")
     if not desc:
-        err("SKILL.md: frontmatter has no description")
+        err(f"{where}: frontmatter has no description")
     if len(desc) > DESCRIPTION_MAX:
-        err(f"SKILL.md: description is {len(desc)} chars (max {DESCRIPTION_MAX})")
+        err(f"{where}: description is {len(desc)} chars (max {DESCRIPTION_MAX})")
     if "Use when" not in desc and "Use for" not in desc:
-        err("SKILL.md: description must say when to use the skill ('Use when ...')")
+        err(f"{where}: description must say when to use the skill ('Use when ...')")
 
 
-def check_budget(skill_md):
+def check_budget(skill_md, budget):
     size = skill_md.stat().st_size
-    if size > SKILL_MD_BUDGET_BYTES:
-        err(f"SKILL.md is {size} bytes (budget {SKILL_MD_BUDGET_BYTES}); move detail to references/")
+    if size > budget:
+        err(f"{skill_md.parent.name}/SKILL.md is {size} bytes (budget {budget}); move detail to the hub's references/")
     return size
 
 
-def check_routing(skill_dir, text):
-    for ref in sorted((skill_dir / "references").glob("*.md")):
+HUB_PATH_RE = re.compile(r"(?<![A-Za-z0-9_./-])((?:references|scripts|resources|examples)/[A-Za-z0-9_./-]+\.(?:md|py|json))")
+
+
+def check_family(root, skills):
+    hub_text = skills[HUB]
+    for name in skills:
+        if name != HUB and name not in hub_text:
+            err(f"{HUB}/SKILL.md never routes to area skill {name}")
+    for name in set(re.findall(r"`(kalyeah-[a-z0-9-]+)`", "\n".join(skills.values()))):
+        if name not in skills:
+            err(f"a SKILL.md names skill {name}, but {root.name}/{name}/SKILL.md does not exist")
+
+
+def check_routing(hub_dir, skills):
+    text = "\n".join(skills.values())
+    for ref in sorted((hub_dir / "references").glob("*.md")):
         if f"references/{ref.name}" not in text:
-            err(f"SKILL.md never routes to references/{ref.name}")
-    for script in sorted((skill_dir / "scripts").glob("*.py")):
+            err(f"no SKILL.md routes to references/{ref.name}")
+    for script in sorted((hub_dir / "scripts").glob("*.py")):
         if script.name not in text:
-            err(f"SKILL.md never names scripts/{script.name}")
-    for name in re.findall(r"scripts/([A-Za-z0-9_]+\.py)", text):
-        if not (skill_dir / "scripts" / name).exists():
-            err(f"SKILL.md names missing script scripts/{name}")
+            err(f"no SKILL.md names scripts/{script.name}")
+    for name, body in skills.items():
+        for path in set(HUB_PATH_RE.findall(body)):
+            if "<" in path or "*" in path:
+                continue
+            if not (hub_dir / path).exists():
+                err(f"{name}/SKILL.md names {path}, which does not exist in {HUB}/")
+
+
+def script_flags(script):
+    src = script.read_text(encoding="utf-8")
+    return set(re.findall(r"add_argument\(\s*[\"'](--[A-Za-z0-9-]+)[\"']", src))
+
+
+CODE_SPAN_RE = re.compile(r"```.*?```|`[^`\n]+`", re.S)
+SCRIPT_RE = re.compile(r"(kalyeah_[a-z0-9_]+)\.py")
+
+
+def check_flags(hub_dir, md_files):
+    known = {p.stem: script_flags(p) for p in (hub_dir / "scripts").glob("*.py")}
+    for md in md_files:
+        text = md.read_text(encoding="utf-8")
+        for span in CODE_SPAN_RE.finditer(text):
+            code = span.group(0)
+            hits = list(SCRIPT_RE.finditer(code))
+            for i, hit in enumerate(hits):
+                stem = hit.group(1)
+                if stem not in known:
+                    continue
+                end = hits[i + 1].start() if i + 1 < len(hits) else len(code)
+                tail = re.split(r"\n\s*\n|\n\s*#", code[hit.end():end])[0]
+                # A Blender command passes script flags after " -- "; inline
+                # mentions keep them on the same line as the script name.
+                tail = tail.split(" -- ", 1)[1] if " -- " in tail else tail.split("\n", 1)[0]
+                for flag in re.findall(r"(?<![A-Za-z0-9-])(--[a-z][a-z0-9-]*)", tail):
+                    if flag in ("--factory-startup", "--python-exit-code", "--background"):
+                        continue
+                    if flag not in known[stem]:
+                        line = text.count("\n", 0, span.start() + hit.start()) + 1
+                        err(f"{md.relative_to(REPO)}:{line}: {stem}.py has no flag {flag}")
+
+
+BANNED_RE = re.compile(r"image[- ]to[- ]3d|\bmeshy\b|\btripo\b|hunyuan|\btrellis\b|hyper3d|\brodin\b|generate_3d", re.I)
+BAN_STATEMENT_RE = re.compile(r"no image-to-3d|uses no image-to-3d|never\W*(use|call|run|suggest)\b[^.]*image-to-3d", re.I)
+
+
+def check_no_image_to_3d(root):
+    files = [p for p in root.rglob("*") if p.suffix in (".md", ".py", ".json") and "__pycache__" not in p.parts]
+    for path in files:
+        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if BANNED_RE.search(line) and not BAN_STATEMENT_RE.search(line):
+                err(f"{path.relative_to(REPO)}:{n}: names image-to-3D; Kalyeah never uses it")
 
 
 LINK_RE = re.compile(r"\]\(([^)\s]+)\)")
@@ -199,30 +274,59 @@ def check_drift(md_files, spec):
                     err(f"{md.relative_to(REPO)}:{line}: {label} {got:g} != kalyeah_spec.json {key} = {want:g}")
 
 
+def check_spec_keys(skills, spec):
+    for name, body in skills.items():
+        for line in body.splitlines():
+            if not re.match(r"^\s*-?\s*Spec keys?:", line):
+                continue
+            for key in re.findall(r"`([a-z0-9_]+(?:\.[a-z0-9_]+)*)`", line):
+                try:
+                    spec_get(spec, key)
+                except (KeyError, IndexError, TypeError):
+                    err(f"{name}/SKILL.md names spec key {key!r}, which kalyeah_spec.json does not have")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--skill-dir", type=Path, default=DEFAULT_SKILL)
+    ap.add_argument("--skills-root", type=Path, default=DEFAULT_ROOT)
     args = ap.parse_args(argv)
-    skill_dir = args.skill_dir.resolve()
+    root = args.skills_root.resolve()
+    hub_dir = root / HUB
 
-    skill_md = skill_dir / "SKILL.md"
-    text = skill_md.read_text(encoding="utf-8")
-    spec = json.loads((skill_dir / "resources" / "kalyeah_spec.json").read_text(encoding="utf-8"))
-    md_files = sorted(set(skill_dir.rglob("*.md")) | set((REPO / "research").rglob("*.md")) | {REPO / "README.md"})
+    skills = {}
+    sizes = {}
+    for skill_md in sorted(root.glob("kalyeah-*/SKILL.md")):
+        name = skill_md.parent.name
+        skills[name] = skill_md.read_text(encoding="utf-8")
+        check_frontmatter(skill_md.parent, skills[name])
+        sizes[name] = check_budget(skill_md, HUB_BUDGET_BYTES if name == HUB else AREA_BUDGET_BYTES)
+    if HUB not in skills:
+        err(f"hub skill {HUB}/SKILL.md is missing")
+        return 1
 
-    check_frontmatter(skill_dir, text)
-    size = check_budget(skill_md)
-    check_routing(skill_dir, text)
+    spec = json.loads((hub_dir / "resources" / "kalyeah_spec.json").read_text(encoding="utf-8"))
+    md_files = sorted(
+        set(root.rglob("*.md")) | set((REPO / "research").rglob("*.md"))
+        | {p for p in (REPO / "README.md", REPO / "AGENTS.md") if p.exists()}
+    )
+
+    check_family(root, skills)
+    check_spec_keys(skills, spec)
+    check_routing(hub_dir, skills)
+    check_flags(hub_dir, md_files)
+    check_no_image_to_3d(root)
     check_links(md_files)
-    check_scripts(skill_dir, spec)
-    check_schemas(skill_dir)
+    check_scripts(hub_dir, spec)
+    check_schemas(hub_dir)
     check_drift(md_files, spec)
 
     for w in warnings:
         print(f"warning: {w}")
     for e in errors:
         print(f"error: {e}")
-    print(f"SKILL.md {size} bytes / {SKILL_MD_BUDGET_BYTES} budget. {len(errors)} error(s), {len(warnings)} warning(s).")
+    total = sum(sizes.values())
+    print(f"{len(skills)} skills, {sizes[HUB]} bytes hub SKILL.md, {total} bytes all SKILL.md. "
+          f"{len(errors)} error(s), {len(warnings)} warning(s).")
     return 1 if errors else 0
 
 

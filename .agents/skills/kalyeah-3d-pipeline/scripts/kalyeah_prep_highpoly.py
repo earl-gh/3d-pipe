@@ -1,8 +1,8 @@
-"""Kalyeah Gate 1.5 High-Poly / Image-to-3D Salvage & Normalization Preprocessor (Blender 5.2.2 LTS, v4.0.0).
+"""Kalyeah Gate 1.5 High-Poly Sculpt Intake & Normalization Preprocessor (Blender 5.2.2 LTS, v4.0.0).
 
 Zero external pip dependencies (pure bpy + bmesh + mathutils + numpy).
-Prepares raw sculpts or Image-to-3D meshes (Meshy / Tripo / Hunyuan3D / glTF / FBX / OBJ)
-before canonical wrapping in kalyeah_wrap_template.py:
+Prepares hand-made high-poly sculpts (Blender, or ZBrush via FBX / OBJ / glTF) before canonical
+wrapping. Kalyeah uses no image-to-3D generation; this script only normalizes sculpts. Runs before wrapping in kalyeah_wrap_template.py:
   1. Welds glTF/UV-split duplicate vertices, strips loose/degenerate geometry, and recalculates outward normals.
   2. Auto-orients upright (+Z) and facing Kalyeah forward (-Y) using upper-torso PCA + feet/nose front voting.
   3. Proportion-normalizes strictly to archetype target height (kid=1.50m, agile=1.75m, heavy=2.02m, or custom)
@@ -13,7 +13,7 @@ before canonical wrapping in kalyeah_wrap_template.py:
 
 Usage (Headless):
   blender -b --factory-startup --python-exit-code 1 \
-    -P kalyeah_prep_highpoly.py -- --in-file meshy_raw.glb --archetype agile \
+    -P kalyeah_prep_highpoly.py -- --in-file hero_bare_high.fbx --archetype agile \
     --landmarks-out stage0_landmarks.json --save stage0_highpoly_source.blend
 """
 
@@ -394,7 +394,7 @@ def run(
     if not targets:
         return {"ok": False, "error": "No high-poly MESH objects found to prepare."}
 
-    # Join multi-part Image-to-3D meshes into one clean high-poly surface if requested
+    # Join multi-part sculpt meshes into one clean high-poly surface if requested
     if join_parts and len(targets) > 1:
         for o in bpy.context.scene.objects:
             o.select_set(False)
@@ -464,7 +464,7 @@ def run(
 
 def _parse_cli():
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
-    p = argparse.ArgumentParser(description="Kalyeah v4.0 Gate 1.5 High-Poly / Image-to-3D Salvage Preprocessor")
+    p = argparse.ArgumentParser(description="Kalyeah Gate 1.5 high-poly sculpt intake preprocessor")
     p.add_argument("--in-file", default="")
     p.add_argument("--objects", nargs="*", default=None)
     p.add_argument("--archetype", choices=["kid", "agile", "heavy", "custom"], default="agile")

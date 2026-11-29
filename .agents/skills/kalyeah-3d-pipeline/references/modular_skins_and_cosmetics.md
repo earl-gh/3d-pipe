@@ -43,7 +43,7 @@ Whenever a hero supports modular head/hair, glove/sleeve, torso/legs, or boot/fo
 Never leave an entire double-layered bare torso or legs hidden underneath opaque pants, hoodies, or boots — hidden interior polygons waste `25–40%` of your `18k–24k` tri budget and poke through clothing on `LOD1`/`LOD2` decimation!
 
 1. **When to Strip & Seal (Default for Permanent Skin Outfits):**
-   - Run `scripts/kalyeah_modular_gear_rig.py --strip-seal` to delete all bare-body faces fully occluded (`> 4 mm` inside) by opaque outerwear (`jacket`, `pants`, `boots`, `gloves`).
+   - Run `scripts/kalyeah_modular_gear_rig.py --strip-by <outerwear objects> --border-rings 2` (add `--seal-borders` only where an opening exposes the border) to delete all bare-body faces fully occluded (`> 4 mm` inside) by opaque outerwear (`jacket`, `pants`, `boots`, `gloves`).
    - Preserve **`1–2` tucked interior rim loops (`8–12 mm` deep)** inside open collars, rolled sleeves, shorts hems, and boot tops so extreme upward/downward 3P camera angles during backflips never reveal hollow backside voids.
    - Cap/seal hidden open borders cleanly only where silhouette openings expose them (otherwise keep single-sided tucked rims to save triangles).
 2. **When to Keep Full Under-Gear Anatomy:**

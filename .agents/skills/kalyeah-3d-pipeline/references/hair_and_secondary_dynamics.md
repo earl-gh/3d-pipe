@@ -60,7 +60,7 @@ Kalyeah uses **Magica Cloth 2 (`BoneCloth`, DOTS/Burst)** exclusively on dedicat
 ### 3.1 Strict Skinning & Dynamic Bone Budget Rules
 
 - **Hard Spring Caps:** `LOD0 <= 12` active dynamic bones · `LOD1 <= 6` · **`LOD2 = 0`** (disabled beyond `25 m` and collapsed rigidly onto parent bone).
-- **Zero Leg-Weight Bleed Law:** Cape, coat skirt, and sash meshes driven by `def_cape_*` or `def_cloth_*` MUST have **`0.000`** skin weight from `upper_leg_L/R` or `lower_leg_L/R` (`kalyeah_modular_gear_rig.py --role leaf_chain_only`). Mixing leg skin weights with cloth physics causes double-transformation stretching and tearing!
+- **Zero Leg-Weight Bleed Law:** Cape, coat skirt, and sash meshes driven by `def_cape_*` or `def_cloth_*` MUST have **`0.000`** skin weight from `upper_leg_L/R` or `lower_leg_L/R` (`kalyeah_modular_gear_rig.py --skin-mode leaf_chain_only`). Mixing leg skin weights with cloth physics causes double-transformation stretching and tearing!
 - **Expose Parent & Leaf Transforms:** Because `KalyeahAssetPostprocessor.cs` enables `optimizeGameObjects = true`, it MUST include `def_hair_*`, `def_cape_*`, `def_cloth_*`, `def_strap_*`, plus all 8 collider parent bones (`head`, `neck`, `upper_chest`, `hips`, `upper_arm_L/R`, `upper_leg_L/R`) in `extraExposedTransformPaths`.
 
 ### 3.2 Mandatory 9-Capsule Body Collider Rig (Zero Poke-Through!)

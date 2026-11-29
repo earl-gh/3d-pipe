@@ -43,7 +43,7 @@ def load_spec(spec_path=SPEC_PATH):
 
 
 def weld_highpoly_seams(ob, dist=0.0001):
-    """Merge detached glTF/Meshy UV-seam vertices on a working copy before baking."""
+    """Merge detached glTF/FBX UV-seam vertices on a working copy before baking."""
     bm = bmesh.new()
     bm.from_mesh(ob.data)
     before = len(bm.verts)
