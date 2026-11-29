@@ -20,6 +20,8 @@ Checks what prose cannot enforce:
   scripts        every script compiles and has a Usage docstring
   code bans      tools/kalyeah_code_lint.py passes on the hub scripts and on every
                  C#, HLSL and Python sample in the references (agents copy them)
+  file size      no script or tool crosses 1,000 lines; files already over are
+                 frozen at their size and may only shrink
   spec           invariants inside kalyeah_spec.json hold (LOD caps shrink, copies
                  of one value agree, trim bands tile the sheet, palettes complete)
   schemas        schemas are valid Draft 2020-12; example contracts validate
@@ -217,6 +219,25 @@ def check_scripts(skill_dir, spec):
             err(f"{rel}: module docstring must include a Usage section")
 
 
+MAX_FILE_LINES = 1000
+# Files already over the cap when the rule arrived. Each may only shrink; lower its
+# number when it does, and delete the entry once it is under the cap.
+OVERSIZE_BASELINE = {
+    "kalyeah_template_rig_builder.py": 1362,
+    "kalyeah_visual_diff_qa.py": 1073,
+}
+
+
+def check_file_sizes(hub_dir):
+    for path in sorted(list((hub_dir / "scripts").glob("*.py")) + list((REPO / "tools").glob("*.py"))):
+        lines = len(path.read_text(encoding="utf-8").splitlines())
+        cap = OVERSIZE_BASELINE.get(path.name, MAX_FILE_LINES)
+        if lines > cap:
+            why = (f"is frozen at {cap} lines and may only shrink" if path.name in OVERSIZE_BASELINE
+                   else f"crosses {MAX_FILE_LINES} lines")
+            err(f"{path.relative_to(REPO)}: {lines} lines {why}. Split it into focused modules first.")
+
+
 FENCE_KINDS = {"csharp": "cs", "cs": "cs", "c#": "cs", "hlsl": "shader", "shader": "shader",
                "shaderlab": "shader", "glsl": "shader", "python": "py", "py": "py"}
 
@@ -382,6 +403,7 @@ def main(argv=None):
     check_links(md_files)
     check_scripts(hub_dir, spec)
     check_code_bans(hub_dir)
+    check_file_sizes(hub_dir)
     check_spec_invariants(spec)
     check_schemas(hub_dir)
     check_drift(md_files, spec)

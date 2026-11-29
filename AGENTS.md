@@ -21,6 +21,7 @@ For any Kalyeah 3D task, read `.agents/skills/kalyeah-3d-pipeline/SKILL.md` firs
 | `kalyeah-skins` | Skins, chromas, cut-seam rings |
 | `kalyeah-unity` | Unity URP import, shaders, lighting, memory |
 | `kalyeah-qa-export` | QA gates, visual diff, FBX export, CI |
+| `kalyeah-review` | Thermonuclear review of a change before merge |
 
 Each lives at `.agents/skills/<name>/SKILL.md`. If your agent invokes skills by name, invoke it. Otherwise read the file.
 

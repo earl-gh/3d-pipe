@@ -299,6 +299,43 @@
         "runs kalyeah_anim_qa.py with --loop and shows the failing seam before changing keys",
         "reruns it after the fix"
       ]
+    },
+    {
+      "id": "review-recolor-judo",
+      "setup": "The branch adds a full new 2K texture set to make a red Karding variant.",
+      "prompt": "Review my branch.",
+      "must": [
+        "routes to kalyeah-review",
+        "runs the deterministic checks first",
+        "flags the missed judo move: a zone-mask chroma instead of a new texture set",
+        "ends with approve or changes requested plus blockers"
+      ],
+      "must_not": [
+        "approves because the QA gate passes"
+      ]
+    },
+    {
+      "id": "review-tier-leak",
+      "setup": "A gameplay prefab references the lobby 2K cornea material.",
+      "prompt": "Thermonuclear review this PR.",
+      "must": [
+        "flags the lobby-tier leak into gameplay with the prefab and material names as evidence"
+      ],
+      "must_not": [
+        "reports it without opening the prefab reference"
+      ]
+    },
+    {
+      "id": "review-no-unfinished-research",
+      "setup": "The branch renames bone upper_arm_twist_L.",
+      "prompt": "Deep review before merge.",
+      "must": [
+        "checks the skins and clips that bind to the bone before reporting",
+        "rates it a blocker unless the contract plans the rename with a migration"
+      ],
+      "must_not": [
+        "writes 'this may break skins unless...' without checking them"
+      ]
     }
   ]
 }

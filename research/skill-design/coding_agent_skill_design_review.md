@@ -167,3 +167,32 @@ Source: [forrestchang/andrej-karpathy-skills](https://github.com/forrestchang/an
 The router stays inside its 10 KB budget: duplicated wording was cut to make room. Evals: 27 tasks (7 safety).
 
 Not found: "thermoneutral". Searches for it together with Claude Code, Codex, Cursor, skills, prompts and AGENTS.md returned nothing related.
+
+## v4.6: thermonuclear code quality review (Thermos plugin)
+
+Source: [cursor/plugins `thermos/`](https://github.com/cursor/plugins/tree/main/thermos). It has three skills:
+- `thermo-nuclear-code-quality-review` (12.4 KB)
+- `thermo-nuclear-review`: correctness and security (4.5 KB)
+- `thermos`: runs both as parallel subagents and merges the results (1.5 KB)
+
+Its ideas:
+- Be ambitious: look for "code judo" restructurings that delete complexity rather than move it.
+- Never let a PR push a file past 1,000 lines.
+- No spaghetti special cases, thin wrappers, wrong-layer logic or non-atomic updates.
+- Use an explicit list of presumptive blockers, and do not approve just because the code works.
+- Scope the review to the diff, and never report a finding before checking it.
+- Calibrate severity, "or devs will lose trust".
+- Give a few high-conviction findings ordered by priority.
+
+A Tessl registry review scored one copy 52% and a later one 83%, calling it "extremely verbose and repetitive". So the Kalyeah adaptation keeps its skill at 2.6 KB and puts the rubric in a reference.
+
+| Thermos idea | Kalyeah adaptation |
+| :--- | :--- |
+| Two passes, run in parallel, then synthesized | New `kalyeah-review` skill: Pass A (breakage) and Pass B (structure), parallel when the agent supports subagents, with deduplication and weighting |
+| Correctness pass: side effects, devex, feature leaks, intended breakage | Pass A for assets: the name contract, cross-asset side effects (skins, clips, shared trim and shaders), gameplay (hurtboxes, aim lane, sockets, collision), pipeline breakage (flags, spec keys, schema, templates), and tier leaks (lobby content in gameplay, debug objects in exports) |
+| Code judo | Asset judo: recolor becomes chroma; an extra material becomes a trim band or preset; an extra SMR is merged; a custom shader becomes an existing shader plus a parameter; a hand-keyed clip is retargeted |
+| 1,000-line rule | Budget sprawl: a count pushed past its cap or within 10% of it. For code, a deterministic check: `lint_skill.py` fails any script or tool over 1,000 lines. The two files already over are frozen at 1,362 and 1,073 lines and may only shrink |
+| Presumptive blockers, approval bar | The rubric's "Approval bar". Passing the gates is not approval |
+| No unfinished research; calibrated severity | Skill rules, plus an eval task for each |
+
+Following poteto's ordering, `kalyeah-review` runs every deterministic check first and treats their failures as findings. The judgment passes come second. Evals: 30 tasks.

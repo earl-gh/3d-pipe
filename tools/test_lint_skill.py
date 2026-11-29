@@ -109,6 +109,19 @@ class LintTest(unittest.TestCase):
         self.assertEqual(len(errors), 2, errors)
         self.assertIn("added", notes[0])
 
+    def test_file_size_cap_and_frozen_baseline(self):
+        hub = self.tmp / "hub"
+        (hub / "scripts").mkdir(parents=True)
+        L.REPO = self.tmp
+        (self.tmp / "tools").mkdir()
+        (hub / "scripts" / "small.py").write_text("x = 1\n" * 10)
+        (hub / "scripts" / "big.py").write_text("x = 1\n" * 1001)
+        (hub / "scripts" / "kalyeah_visual_diff_qa.py").write_text("x = 1\n" * 1074)
+        L.check_file_sizes(hub)
+        self.assertEqual(len(L.errors), 2, L.errors)
+        self.assertTrue(any("big.py" in e and "crosses" in e for e in L.errors))
+        self.assertTrue(any("frozen" in e for e in L.errors))
+
     def test_real_tree_is_clean(self):
         L.REPO = self._repo
         self.assertEqual(L.main([]), 0, L.errors)

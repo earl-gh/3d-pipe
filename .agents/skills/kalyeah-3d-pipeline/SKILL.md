@@ -36,10 +36,11 @@ Area skills are sibling folders, `../kalyeah-<area>/SKILL.md`. Invoke them by na
 | Skins, chromas, cut-seam rings, cosmetics | `kalyeah-skins` |
 | Unity URP import, shaders, lighting, memory, combat states | `kalyeah-unity` |
 | QA, visual diff, FBX export, CI, handoff, "does it pass?" | `kalyeah-qa-export` |
+| Review a change or branch, "is this good?" | `kalyeah-review` |
 
 ## Pipelines by asset type
 
-Run the skills in order. Skip a step only when the contract says the asset does not need it.
+Run the skills in order; skip a step only when the contract says so. Run `kalyeah-review` before merging any change.
 
 - **Hero:** `kalyeah-contract` → `kalyeah-concept-to-ortho` → `kalyeah-hero` → `kalyeah-face-hair` → `kalyeah-texturing` → `kalyeah-animation` → `kalyeah-qa-export` → `kalyeah-unity`. Add `kalyeah-skins` for skin lines.
 - **Weapon or gadget:** `kalyeah-contract` → `kalyeah-weapons` → `kalyeah-texturing` → `kalyeah-animation` → `kalyeah-qa-export` → `kalyeah-unity`.
@@ -59,7 +60,7 @@ These drive every decision. When a rule elsewhere is unclear, decide by these.
    - Why: micro-noise shimmers into static at phone size.
 3. **Value hierarchy.**
    - Rule: use 60-30-10 color, at least 15% grayscale separation between adjacent zones, and the Riot vertical gradient (dark feet, bright head and chest). Shadows shift hue; never shade toward grey or black.
-   - Why: this is what makes VALORANT read instead of looking muddy.
+   - Why: this is what keeps the VALORANT look from going muddy.
 4. **The camera sits behind the right shoulder** (`tps_camera_rig`).
    - Rule: players see the back most of the match, so design and detail it. Keep the right-shoulder aim lane clear (`tps_camera_rig.aim_lane_clear_zone_m`).
    - Why: your own hero must never hide the crosshair.
@@ -68,10 +69,10 @@ These drive every decision. When a rule elsewhere is unclear, decide by these.
    - Why: geometry that cannot be hit misleads enemy aim.
 6. **Teams read for everyone.**
    - Rule: ally, enemy and objective colors come from `colorblind_team_palettes` and must pass its CVD thresholds.
-   - Why: about 1 in 12 men has a color vision deficiency.
+   - Why: about 1 in 12 men is colorblind.
 7. **Space for acrobatics.**
    - Rule: corridors, ceilings, jumps and airspace come from `level_metrics`.
-   - Why: real-world 2.4 m rooms trap the third-person camera and double jumps.
+   - Why: 2.4 m real-world rooms trap the camera and double jumps.
 8. **Mobile first.**
    - Rule: at most 2 SkinnedMeshRenderers per hero, the SRP Batcher always on, and the ASTC tiers from `urp_quality_tiers`.
    - Why: 12 heroes at 60 FPS on tile-based mobile GPUs.
@@ -90,11 +91,11 @@ Take the first option that fully meets the contract:
 
 ## Rules for every area
 
-- **No image-to-3D, ever.** Do not call, suggest or import output from an image-to-3D generator. Model and sculpt by hand from the templates, guided by the approved orthos.
+- **No image-to-3D, ever.** Never call, suggest or import an image-to-3D generator's output. Model and sculpt by hand from the templates and approved orthos.
 - **Contract first.** No mesh work before `<asset>_contract.json` validates.
 - **The spec wins** over memory and prose.
 - **Never loosen** a threshold, budget or schema to make a gate pass.
-- **Never hand-overwrite** `assets/templates/*.blend`. Rebuild them with `scripts/kalyeah_template_rig_builder.py`, or confirm first.
+- **Never hand-edit** `assets/templates/*.blend`; rebuild them with `scripts/kalyeah_template_rig_builder.py`.
 - **Banned code is checked, not just listed.** From the repo root, run `python3 tools/kalyeah_code_lint.py <files>` on every Blender script, C# file or shader you write. Fix every hit at its root cause; each message names the fix. `--list` prints the rules.
 - **No excuses in prose.**
   - Never write a comment, note or doc line explaining why a rule does not apply here.
@@ -142,7 +143,7 @@ End every task by listing each gate as `pass`, `fail` or `not run`, with its com
 - `resources/`: `kalyeah_spec.json` (every number) and `schemas/` (`asset_contract.schema.json`, `archetype_template`, `bake_zones`).
 - `references/`: the detail, including `references/engineering_invariants.md`, `references/script_catalog.md` and `references/studio_bible_routing.md` (the research bible).
 - `scripts/`: Blender scripts, run as `blender -b <file> -P scripts/<script>.py -- <args>`. Plain `python3 scripts/<script>.py` prints its usage.
-- `examples/`: example contract, recipes and animation manifest.
+- `examples/`: contract, recipes, animation manifest.
 
 ## Maintaining the skill family
 
