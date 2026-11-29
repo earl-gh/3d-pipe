@@ -28,6 +28,10 @@ import os
 import re
 import sys
 
+try:
+    import bpy  # noqa: F401
+except ImportError:
+    raise SystemExit((__doc__ or "") + "\nThis script runs inside Blender 5.2.2 LTS. See Usage above.")
 import bmesh
 import bpy
 import numpy as np

@@ -25,6 +25,10 @@ import math
 import os
 import sys
 
+try:
+    import bpy  # noqa: F401
+except ImportError:
+    raise SystemExit((__doc__ or "") + "\nThis script runs inside Blender 5.2.2 LTS. See Usage above.")
 import bpy
 from bpy_extras import anim_utils
 from mathutils import Euler, Quaternion, Vector
